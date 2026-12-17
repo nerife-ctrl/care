@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { parseWordPressListingXml } from '@/lib/wpListingXmlParser';
 import {
   countWooCommerceProducts,
   importWooCommerceProductsBatch,
@@ -106,19 +107,22 @@ export default function WooCommerceImportModal() {
   const [summarySearch, setSummarySearch] = useState('');
   const [copiedErrors, setCopiedErrors] = useState(false);
 
-  // Source Method: API REST vs Direct File Upload (JSON or CSV)
-  const [sourceTab, setSourceTab] = useState<'API' | 'CSV'>('API');
+  // Source Method: API REST vs Direct File Upload (XML, JSON or CSV)
+  const [sourceTab, setSourceTab] = useState<'API' | 'CSV'>('CSV');
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
   const [csvProductsCount, setCsvProductsCount] = useState<number | null>(null);
   const [fileMeta, setFileMeta] = useState<{
     isJson: boolean;
+    isXml?: boolean;
     productsCount: number;
     reviewsCount?: number;
     ordersCount?: number;
     pagesCount?: number;
     articlesCount?: number;
     shippingCount?: number;
+    detectedPostTypes?: string[];
+    attachmentsCount?: number;
   } | null>(null);
   const [showCsvOption, setShowCsvOption] = useState(false);
 
@@ -131,12 +135,30 @@ export default function WooCommerceImportModal() {
 
     try {
       const text = await file.text();
-      if (file.name.endsWith('.json') || text.trim().startsWith('{')) {
+      const trimmed = text.trim();
+      const isXml = file.name.toLowerCase().endsWith('.xml') || trimmed.startsWith('<?xml') || text.includes('<rss');
+      if (isXml) {
+        const parsed = parseWordPressListingXml(text);
+        setCsvProductsCount(parsed.products.length);
+        setFileMeta({
+          isJson: true,
+          isXml: true,
+          productsCount: parsed.products.length,
+          reviewsCount: 0,
+          ordersCount: 0,
+          pagesCount: parsed.pages.length,
+          articlesCount: parsed.articles.length,
+          shippingCount: 0,
+          detectedPostTypes: parsed.stats.detectedPostTypes,
+          attachmentsCount: parsed.stats.attachmentsCount,
+        });
+      } else if (file.name.toLowerCase().endsWith('.json') || trimmed.startsWith('{')) {
         const parsed = JSON.parse(text);
         const pCount = Array.isArray(parsed.products) ? parsed.products.length : 0;
         setCsvProductsCount(pCount);
         setFileMeta({
           isJson: true,
+          isXml: false,
           productsCount: pCount,
           reviewsCount: Array.isArray(parsed.reviews) ? parsed.reviews.length : 0,
           ordersCount: Array.isArray(parsed.orders) ? parsed.orders.length : 0,
@@ -150,6 +172,7 @@ export default function WooCommerceImportModal() {
         setCsvProductsCount(count);
         setFileMeta({
           isJson: false,
+          isXml: false,
           productsCount: count
         });
       }
@@ -168,14 +191,16 @@ export default function WooCommerceImportModal() {
 
     try {
       const text = await csvFile.text();
-      const isJson = csvFile.name.endsWith('.json') || text.trim().startsWith('{');
+      const trimmed = text.trim();
+      const isXml = csvFile.name.toLowerCase().endsWith('.xml') || trimmed.startsWith('<?xml') || text.includes('<rss');
+      const isJson = csvFile.name.toLowerCase().endsWith('.json') || trimmed.startsWith('{');
 
-      if (isJson) {
+      if (isJson || isXml) {
         let parsed: any;
         try {
-          parsed = JSON.parse(text);
+          parsed = isXml ? parseWordPressListingXml(text) : JSON.parse(text);
         } catch (err: any) {
-          setResultMessage({ type: 'error', text: 'Format JSON invalide : ' + err.message });
+          setResultMessage({ type: 'error', text: (isXml ? 'Format XML invalide : ' : 'Format JSON invalide : ') + err.message });
           setLoading(false);
           return;
         }
@@ -241,7 +266,7 @@ export default function WooCommerceImportModal() {
           setCurrentStep('PRODUCTS');
           setTotalProducts(allProducts.length);
           setImportedProducts(0);
-          const PROD_BATCH = 20;
+          const PROD_BATCH = 4;
 
           for (let i = 0; i < allProducts.length; i += PROD_BATCH) {
             const batch = allProducts.slice(i, i + PROD_BATCH);
@@ -827,9 +852,9 @@ export default function WooCommerceImportModal() {
                 className={`flex-1 py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 ${sourceTab === 'CSV' ? 'bg-white text-blue-700 shadow-xs font-bold ring-1 ring-blue-200' : 'text-gray-500 hover:text-gray-700'}`}
               >
                 <span>📁</span>
-                <span>Fichier d'export (JSON / CSV)</span>
+                <span>Import WordPress (XML / JSON / CSV)</span>
                 <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.2 rounded-full font-bold ml-1">
-                  100% Complet
+                  Listings &amp; SEO
                 </span>
               </button>
             </div>
@@ -1442,104 +1467,97 @@ export default function WooCommerceImportModal() {
 
               </form>
             ) : (
-              /* File Import View (JSON Full Backup & CSV) */
+              /* File Import View (WordPress XML, JSON Full Backup & CSV) */
               <div className="flex-1 overflow-y-auto pr-1 space-y-4">
-                {/* Method 1: Full JSON Backup (Recommended) */}
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 text-xs space-y-3">
+                {/* Method 1: WordPress Native XML Export (No FTP required) */}
+                <div className="bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-4 text-xs space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="flex items-center gap-2 font-bold text-blue-950 text-sm">
+                    <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
                       <span className="text-lg">⚡</span>
-                      <span>Importation Intégrale (Recommandée — 100% Autonome)</span>
+                      <span>Méthode 1 : Export WordPress XML (Sans FTP — Recommandée)</span>
                     </div>
-                    <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
-                      Avis + Commandes + Pages + Blog + SEO + Produits
+                    <span className="bg-[#EA580C] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+                      Annonces + Photos Cloudinary + Rich Snippets
                     </span>
                   </div>
 
-                  <p className="text-blue-900 text-[11px] leading-relaxed">
-                    SiteGround bloque les serveurs externes avec son pare-feu Nginx (SG-Captcha), mais <strong>autorise immédiatement votre navigateur</strong>. En exécutant ce script d'export en 1 clic depuis votre navigateur, vous téléchargez la totalité de vos données sans aucun blocage :
+                  <p className="text-slate-700 text-[11px] leading-relaxed">
+                    Puisque vous êtes déjà connecté à WordPress, exportez directement vos annonces (Listings) en <strong>3 clics sans aucun accès serveur</strong> :
                   </p>
 
-                  <div className="space-y-2 bg-white/90 p-3.5 rounded-xl border border-blue-100 text-[11px] text-gray-800 shadow-2xs">
+                  <div className="space-y-2 bg-white/95 p-3.5 rounded-xl border border-orange-100 text-[11px] text-gray-800 shadow-2xs">
                     <div className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-xs">1</span>
-                      <div className="flex-1 flex items-center justify-between gap-2 flex-wrap">
-                        <span>Téléchargez le script d'export officiel FRANK HAUSGERÄTE :</span>
-                        <a
-                          href="/export-frankh.php"
-                          download="export-frankh.php"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-[10px] font-bold shadow-xs transition"
-                        >
-                          <span>⬇️</span>
-                          <span>Télécharger export-frankh.php</span>
-                        </a>
+                      <span className="w-5 h-5 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center shrink-0 text-xs">1</span>
+                      <div className="flex-1">
+                        Dans votre admin WordPress, ouvrez <strong>Outils &gt; Exporter</strong>.
                       </div>
                     </div>
 
                     <div className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-xs">2</span>
+                      <span className="w-5 h-5 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center shrink-0 text-xs">2</span>
                       <div className="flex-1">
-                        Déposez ce fichier dans le dossier <code>public_html/</code> de votre WordPress via <strong>SiteGround Site Tools &gt; Site &gt; Gestionnaire de fichiers</strong>.
+                        Sélectionnez <strong>« Tout le contenu »</strong> <em>(important pour inclure la galerie complète des photos)</em> puis cliquez sur <strong>« Télécharger le fichier d&apos;export »</strong> (<code>.xml</code>).
                       </div>
                     </div>
 
                     <div className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-xs">3</span>
+                      <span className="w-5 h-5 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center shrink-0 text-xs">3</span>
                       <div className="flex-1">
-                        Ouvrez cette adresse dans votre navigateur :{' '}
-                        <a
-                          href="https://frankhausgeraete.de/export-frankh.php?token=frankh2026"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-600 font-bold underline hover:text-blue-800"
-                        >
-                          https://frankhausgeraete.de/export-frankh.php?token=frankh2026
-                        </a>
-                        <span className="text-gray-500 block text-[10px] mt-0.5">Le fichier <code>frankhausgeraete-export.json</code> se télécharge en 3 secondes.</span>
+                        Déposez ce fichier <code>.xml</code> ci-dessous : les annonces, prix, marques, catégories et photos seront importés et envoyés vers <strong>Cloudinary</strong> avec Rich Snippets SEO.
                       </div>
                     </div>
+                  </div>
 
-                    <div className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-xs">4</span>
-                      <div className="flex-1">
-                        Déposez le fichier <code>.json</code> téléchargé dans la zone ci-dessous et cliquez sur <strong>Importer</strong> !
-                      </div>
-                    </div>
+                  {/* Method 2: Optional PHP JSON script */}
+                  <div className="pt-1 flex items-center justify-between gap-2 flex-wrap border-t border-orange-200/70 text-[11px] text-slate-700">
+                    <span>Option avancée (FTP / cPanel) : script PHP d&apos;export JSON pour Listings :</span>
+                    <a
+                      href="/export-carei-listings.php"
+                      download="export-carei-listings.php"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 hover:bg-black text-white rounded-md text-[10px] font-bold shadow-xs transition"
+                    >
+                      <span>⬇️</span>
+                      <span>Télécharger export-carei-listings.php</span>
+                    </a>
                   </div>
                 </div>
 
                 {/* Dropzone */}
-                <div className="border-2 border-dashed border-gray-300 hover:border-blue-500 rounded-2xl p-6 text-center transition bg-gray-50/50">
+                <div className="border-2 border-dashed border-gray-300 hover:border-orange-500 rounded-2xl p-6 text-center transition bg-gray-50/50">
                   <input
                     type="file"
                     id="woo-csv-file"
-                    accept=".json,application/json,.csv,text/csv"
+                    accept=".xml,application/xml,text/xml,.json,application/json,.csv,text/csv"
                     onChange={handleCsvFileChange}
                     className="hidden"
                     disabled={loading}
                   />
                   <label htmlFor="woo-csv-file" className="cursor-pointer block space-y-2.5">
-                    <div className="w-12 h-12 mx-auto rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-2xl">
-                      {fileMeta?.isJson ? '📦' : '📄'}
+                    <div className="w-12 h-12 mx-auto rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-2xl">
+                      {fileMeta?.isXml ? '🗂️' : fileMeta?.isJson ? '📦' : '📄'}
                     </div>
                     <div>
                       <p className="text-xs font-bold text-gray-800">
-                        {csvFileName ? `Fichier prêt : ${csvFileName}` : 'Glissez votre fichier .json (ou .csv) ici ou cliquez pour parcourir'}
+                        {csvFileName ? `Fichier prêt : ${csvFileName}` : 'Glissez votre fichier .xml (WordPress), .json ou .csv ici'}
                       </p>
 
                       {fileMeta?.isJson ? (
                         <div className="mt-2 flex flex-wrap justify-center gap-1.5 text-[11px]">
-                          <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-semibold">📦 {fileMeta.productsCount} Produits</span>
-                          <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold">⭐ {fileMeta.reviewsCount || 0} Avis</span>
-                          <span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md font-semibold">🛒 {fileMeta.ordersCount || 0} Commandes</span>
+                          <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-semibold">📦 {fileMeta.productsCount} Produits / Annonces</span>
+                          {fileMeta.attachmentsCount ? (
+                            <span className="bg-orange-100 text-orange-800 px-2 py-0.5 rounded-md font-semibold">🖼️ {fileMeta.attachmentsCount} Médias détectés</span>
+                          ) : null}
                           <span className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-md font-semibold">📄 {fileMeta.pagesCount || 0} Pages</span>
                           <span className="bg-pink-100 text-pink-800 px-2 py-0.5 rounded-md font-semibold">✍️ {fileMeta.articlesCount || 0} Articles Blog</span>
+                          {fileMeta.reviewsCount ? (
+                            <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold">⭐ {fileMeta.reviewsCount} Avis</span>
+                          ) : null}
                         </div>
                       ) : (
                         <p className="text-[11px] text-gray-500 mt-0.5">
                           {csvProductsCount !== null
                             ? `${csvProductsCount} produit(s) détecté(s)`
-                            : 'Prend en charge le JSON de sauvegarde intégrale et le CSV WooCommerce'}
+                            : 'Prend en charge le XML WordPress (Listings/Vehica), le JSON et le CSV'}
                         </p>
                       )}
                     </div>

@@ -27,16 +27,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
 
   const product = await getCachedProductBySlug(slug);
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "Frank Hausgeräte";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
   if (!product) {
     return {
-      title: `Produkt nicht gefunden - ${storeName}`,
+      title: `Produit introuvable - ${storeName}`,
     };
   }
 
   return {
-    title: product.metaTitle ? product.metaTitle : `${product.title} online kaufen | ${storeName}`,
+    title: product.metaTitle ? product.metaTitle : `${product.title} | ${storeName}`,
     description: product.metaDescription || (product.shortDescription ? product.shortDescription.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ').substring(0, 160) : '') || (product.description ? product.description.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ').substring(0, 160) : ''),
     alternates: {
       canonical: `${SITE_URL}/produkt/${product.slug}`,
@@ -81,10 +81,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const serviceAddons = isProductEligibleForServices(product as any) ? allServiceAddons : [];
   const enableBuyNow = settingsMap.ENABLE_BUY_NOW_BUTTON === 'true';
   const shippingInfo = [
-    settingsMap.SHIPPING_INFO_1 || 'Lieferzeit 2-4 Werktage deutschlandweit',
-    settingsMap.SHIPPING_INFO_2 || 'Kostenloser Speditionsversand ab 150 €',
-    settingsMap.SHIPPING_INFO_3 || 'Sichere Lieferung mit Terminankündigung',
-    settingsMap.SHIPPING_INFO_4 || '30 Tage Rückgaberecht & 2 Jahre Garantie',
+    settingsMap.SHIPPING_INFO_1 || 'Livraison camion-grue en 5 à 10 jours ouvrés partout en France',
+    settingsMap.SHIPPING_INFO_2 || 'Contrôle qualité & étanchéité ISO / CSC avant départ',
+    settingsMap.SHIPPING_INFO_3 || 'Devis transport & aménagement personnalisé sous 24h',
+    settingsMap.SHIPPING_INFO_4 || 'Paiement sécurisé, virement & financement pro',
   ];
 
   // Related products (same category)
@@ -108,12 +108,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const primaryCat = (product as any).categories?.[0];
   const primaryCatPath = primaryCat ? await getCategoryCanonicalPath(primaryCat.id) : null;
 
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'Frank Hausgeräte';
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'CAREI CONTAINERS';
 
   const reviews = (product as any).reviews || [];
   const avgRating = reviews.length > 0
     ? reviews.reduce((acc: number, curr: any) => acc + curr.rating, 0) / reviews.length
     : 0;
+
+  const conditionText = `${product.title} ${JSON.stringify((product as any).attributes || {})}`.toLowerCase();
+  const isUsedCondition = conditionText.includes('occasion') || conditionText.includes('used');
+  const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
   const schemaJson: any = {
     '@context': 'https://schema.org',
@@ -122,12 +126,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     image: product.images || [],
     description: (product.description ? product.description.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ') : undefined) || (product.shortDescription ? product.shortDescription.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ') : undefined),
     sku: product.id.split('-')[0].toUpperCase(),
+    ...(primaryCat?.name ? { category: primaryCat.name } : {}),
+    brand: {
+      '@type': 'Brand',
+      name: (product as any).brand?.name || 'CAREI CONTAINERS',
+    },
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}/produkt/${product.slug}`,
       priceCurrency: 'EUR',
       price: product.price,
-      itemCondition: 'https://schema.org/NewCondition',
+      priceValidUntil,
+      itemCondition: isUsedCondition ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition',
       availability: product.stock && product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       seller: {
         '@type': 'Organization',
@@ -135,11 +145,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       },
       hasMerchantReturnPolicy: {
         '@type': 'MerchantReturnPolicy',
-        applicableCountry: 'DE',
+        applicableCountry: 'FR',
         returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: 30,
+        merchantReturnDays: 14,
         returnMethod: 'https://schema.org/ReturnByMail',
-        returnFees: 'https://schema.org/FreeReturn'
+        returnFees: 'https://schema.org/ReturnShippingFees'
       },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
@@ -150,20 +160,20 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         },
         shippingDestination: {
           '@type': 'DefinedRegion',
-          addressCountry: 'DE'
+          addressCountry: 'FR'
         },
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',
           handlingTime: {
             '@type': 'QuantitativeValue',
-            minValue: 0,
-            maxValue: 1,
+            minValue: 1,
+            maxValue: 2,
             unitCode: 'd'
           },
           transitTime: {
             '@type': 'QuantitativeValue',
-            minValue: 2,
-            maxValue: 4,
+            minValue: 5,
+            maxValue: 10,
             unitCode: 'd'
           }
         }
@@ -185,18 +195,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       },
       author: {
         '@type': 'Person',
-        name: r.reviewerName || 'Kunde',
+        name: r.reviewerName || 'Client vérifié',
       },
       reviewBody: r.comment || '',
       datePublished: r.createdAt ? new Date(r.createdAt).toISOString().split('T')[0] : undefined,
     }));
-  }
-
-  if ((product as any).brand) {
-    schemaJson.brand = {
-      '@type': 'Brand',
-      name: (product as any).brand.name
-    };
   }
 
   if ((product as any).gtin) {
@@ -222,7 +225,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 {
                   '@type': 'ListItem',
                   position: 1,
-                  name: 'Startseite',
+                  name: 'Accueil',
                   item: SITE_URL,
                 },
                 ...(primaryCat ? [{

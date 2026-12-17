@@ -106,7 +106,7 @@ export default function MobileSidebar({
             {logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg' ? (
               <Image
                 src={logoImage}
-                alt="Frank Hausgeräte"
+                alt="Carei Containers"
                 width={190}
                 height={60}
                 className="object-contain"
@@ -114,7 +114,8 @@ export default function MobileSidebar({
               />
             ) : (
               <div className="flex items-center gap-2.5">
-                <Image src="/logo.png" alt="Frank Hausgeräte" width={140} height={45} className="h-9 w-auto object-contain shrink-0" />
+                <Image src="/images/carei/cat-maritime.png" alt="CAREI CONTAINERS" width={40} height={40} className="h-9 w-9 rounded-lg object-cover shrink-0" />
+                <span className="font-bold text-sm tracking-tight text-slate-900">CAREI CONTAINERS</span>
               </div>
             )}
           </Link>

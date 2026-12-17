@@ -2398,6 +2398,9 @@ export async function importBackupProductsBatch(products: any[]) {
       }
     }
 
+    // Brand
+    const brandRecord = p.brand ? await findOrCreateBrand(String(p.brand)) : null;
+
     // Image handling: collect from p.images, and fallback to p.variations if empty
     let sourceImages = Array.isArray(p.images) ? [...p.images] : [];
     if (sourceImages.length === 0 && Array.isArray(p.variations)) {
@@ -2408,15 +2411,18 @@ export async function importBackupProductsBatch(products: any[]) {
       }
     }
 
-    const uploadedImages: string[] = [];
-    for (const imgUrl of sourceImages.slice(0, 3)) {
-      try {
-        const cloud = await uploadImageFromUrlToCloudinary(imgUrl);
-        uploadedImages.push(cloud || imgUrl);
-      } catch {
-        uploadedImages.push(imgUrl);
-      }
-    }
+    const uploadedImages: string[] = (
+      await Promise.all(
+        sourceImages.slice(0, 6).map(async (imgUrl) => {
+          try {
+            const cloud = await uploadImageFromUrlToCloudinary(imgUrl);
+            return cloud || imgUrl;
+          } catch {
+            return imgUrl;
+          }
+        })
+      )
+    ).filter(Boolean);
     if (uploadedImages.length > 0) primaryImg = uploadedImages[0];
 
     let finalSlug = slug;
@@ -2436,11 +2442,12 @@ export async function importBackupProductsBatch(products: any[]) {
           price: Number(p.price) || 0,
           compareAtPrice: (Number(p.regular_price) > Number(p.price)) ? Number(p.regular_price) : null,
           images: uploadedImages,
-          stock: p.stock ?? 100,
+          stock: p.stock ?? 5,
           type: p.type === 'variable' ? 'VARIABLE' : 'SIMPLE',
           metaTitle: p.meta_title || name,
           metaDescription: p.meta_description || '',
           gtin: p.gtin || null,
+          brandId: brandRecord ? brandRecord.id : null,
           attributes: p.attributes || undefined,
           variations: p.variations || undefined,
           categories: {
@@ -2484,7 +2491,8 @@ export async function finalizeBackupImport() {
   revalidatePath('/admin/reviews');
   revalidatePath('/admin/pages');
   revalidatePath('/admin/blogs');
-  revalidatePath('/');
+  revalidatePath('/shop');
+  revalidatePath('/', 'layout');
   return { success: true };
 }
 
