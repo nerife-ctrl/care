@@ -55,7 +55,7 @@ export async function checkRateLimit(
       const ratelimit = new Ratelimit({
         redis,
         limiter: Ratelimit.slidingWindow(limit, `${windowSeconds} s`),
-        prefix: 'frankh_rl',
+        prefix: 'carei_rl',
       });
       const result = await ratelimit.limit(identifier);
       return {
@@ -105,6 +105,8 @@ export async function checkRateLimit(
 export async function getClientIp(): Promise<string> {
   try {
     const headerList = await headers();
+    const nfIp = headerList.get('x-nf-client-connection-ip');
+    if (nfIp && nfIp.trim()) return nfIp.trim();
     const forwarded = headerList.get('x-forwarded-for');
     if (forwarded) {
       // Return the first IP in the comma-separated chain

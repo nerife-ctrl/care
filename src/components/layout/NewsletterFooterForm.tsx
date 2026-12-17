@@ -9,7 +9,7 @@ interface Props {
   placeholder?: string;
 }
 
-export default function NewsletterFooterForm({ placeholder = 'E-Mail-Adresse' }: Props) {
+export default function NewsletterFooterForm({ placeholder = 'Votre adresse e-mail' }: Props) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [alreadySubscribedMsg, setAlreadySubscribedMsg] = useState('');
@@ -53,16 +53,16 @@ export default function NewsletterFooterForm({ placeholder = 'E-Mail-Adresse' }:
         <button
           type="submit"
           disabled={isPending}
-          className="bg-[#18181b] hover:bg-black text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-md transition whitespace-nowrap disabled:opacity-60 cursor-pointer shrink-0"
+          className="bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-md transition whitespace-nowrap disabled:opacity-60 cursor-pointer shrink-0 shadow-sm"
         >
-          {isPending ? '...' : 'Abonnieren'}
+          {isPending ? '...' : 'S’inscrire'}
         </button>
       </form>
       {alreadySubscribedMsg && (
-        <div className="mt-2.5 p-3 rounded-md bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed flex items-start gap-2 shadow-xs">
+        <div className="mt-2.5 p-3 rounded-md bg-amber-950/60 border border-amber-700/60 text-amber-100 text-xs leading-relaxed flex items-start gap-2">
           <span className="shrink-0 text-sm leading-none mt-0.5">📬</span>
           <div>
-            <p className="font-bold text-amber-950">Bereits angemeldet</p>
+            <p className="font-bold text-amber-200">Déjà inscrit</p>
             <p className="mt-0.5">{alreadySubscribedMsg}</p>
           </div>
         </div>

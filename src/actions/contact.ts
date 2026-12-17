@@ -16,7 +16,7 @@ export async function submitContactMessage(formData: FormData) {
     const ip = await getClientIp();
     const rateLimit = await checkRateLimit(`contact_${ip}`, 5, 600); // 5 messages per 10 minutes per IP
     if (!rateLimit.success) {
-      return { error: 'Zu viele Anfragen. Bitte warten Sie einige Minuten, bevor Sie eine weitere Nachricht senden.' };
+      return { error: 'Trop de demandes envoyées. Merci de patienter quelques minutes avant de réessayer.' };
     }
 
     const name = String(formData.get('name') || '').trim();
@@ -26,18 +26,18 @@ export async function submitContactMessage(formData: FormData) {
     const message = String(formData.get('message') || '').trim();
 
     if (!name || !email || !message) {
-      return { error: 'Bitte füllen Sie alle Pflichtfelder aus.' };
+      return { error: 'Veuillez renseigner votre nom, votre e-mail et le détail de votre besoin.' };
     }
 
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      return { error: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.' };
+      return { error: 'Veuillez saisir une adresse e-mail valide.' };
     }
 
     // Limit field lengths to prevent abuse
     if (name.length > 200 || email.length > 254 || (subject && subject.length > 500) || message.length > 5000) {
-      return { error: 'Ein oder mehrere Felder überschreiten die maximal zulässige Zeichenanzahl.' };
+      return { error: 'Un ou plusieurs champs dépassent la longueur maximale autorisée.' };
     }
 
     const contactSettings = await getContactSettings().catch(() => null);
@@ -51,17 +51,17 @@ export async function submitContactMessage(formData: FormData) {
       await sendEmail({
         to: receiverEmail,
         replyTo: email,
-        subject: subject ? `[Kontaktformular] ${escapeHtml(subject)}` : `[Kontaktformular] Nachricht von ${escapeHtml(name)}`,
+        subject: subject ? `[Demande CAREI] ${escapeHtml(subject)}` : `[Demande CAREI] Message de ${escapeHtml(name)}`,
         html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.5; padding: 20px;">
-            <h2 style="color: #1a1a1a; margin-top: 0;">Neue Kontaktanfrage über frankhausgeraete.de</h2>
-            <p><strong>Name:</strong> ${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;</p>
-            ${phone ? `<p><strong>Telefon:</strong> ${escapeHtml(phone)}</p>` : ''}
-            ${subject ? `<p><strong>Betreff:</strong> ${escapeHtml(subject)}</p>` : ''}
-            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;"/>
-            <p><strong>Nachricht:</strong><br/><br/>${escapeHtml(message).replace(/\n/g, '<br/>')}</p>
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.5; padding: 20px;">
+            <h2 style="color: #0b1120; margin-top: 0;">Nouvelle demande de devis / contact via CAREI CONTAINERS</h2>
+            <p><strong>Client :</strong> ${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;</p>
+            ${phone ? `<p><strong>Téléphone :</strong> ${escapeHtml(phone)}</p>` : ''}
+            ${subject ? `<p><strong>Objet / Produit :</strong> ${escapeHtml(subject)}</p>` : ''}
+            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;"/>
+            <p><strong>Message :</strong><br/><br/>${escapeHtml(message).replace(/\n/g, '<br/>')}</p>
             <br/>
-            <p style="color: #666; font-size: 13px;"><em>Antworten Sie direkt auf diese E-Mail, um mit dem Kunden Kontakt aufzunehmen.</em></p>
+            <p style="color: #64748b; font-size: 13px;"><em>Répondez directement à cet e-mail pour contacter le client.</em></p>
           </div>
         `,
       });
@@ -69,10 +69,10 @@ export async function submitContactMessage(formData: FormData) {
       console.error('[CONTACT] Failed to send email:', emailErr);
     }
 
-    return { success: true, message: 'Ihre Nachricht wurde erfolgreich gesendet! Unser Team wird sich schnellstmöglich bei Ihnen melden.' };
+    return { success: true, message: 'Votre demande a bien été envoyée ! Un conseiller CAREI CONTAINERS vous répondra sous 24h.' };
   } catch (error) {
     console.error('Contact submission error:', error);
-    return { error: 'Beim Senden Ihrer Nachricht ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder schreiben Sie an kontakt@frankhausgeraete.de.' };
+    return { error: 'Une erreur est survenue lors de l’envoi. Vous pouvez nous joindre au +33 7 54 01 40 58 ou sur contact@careicontainers.com.' };
   }
 }
 

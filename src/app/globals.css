@@ -3,75 +3,80 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+  --theme-primary: #ea580c;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
   /* Dynamic Theme Colors mapping */
-  --color-orange-50: color-mix(in srgb, var(--theme-primary, #c2410c), white 90%);
-  --color-orange-100: color-mix(in srgb, var(--theme-primary, #c2410c), white 80%);
-  --color-orange-200: color-mix(in srgb, var(--theme-primary, #c2410c), white 60%);
-  --color-orange-300: color-mix(in srgb, var(--theme-primary, #c2410c), white 40%);
-  --color-orange-400: color-mix(in srgb, var(--theme-primary, #c2410c), white 20%);
-  --color-orange-500: var(--theme-primary, #c2410c);
-  --color-orange-600: color-mix(in srgb, var(--theme-primary, #c2410c), black 10%);
-  --color-orange-700: color-mix(in srgb, var(--theme-primary, #c2410c), black 20%);
-  --color-orange-800: color-mix(in srgb, var(--theme-primary, #c2410c), black 30%);
-  --color-orange-900: color-mix(in srgb, var(--theme-primary, #c2410c), black 40%);
+  --color-orange-50: color-mix(in srgb, var(--theme-primary, #ea580c), white 92%);
+  --color-orange-100: color-mix(in srgb, var(--theme-primary, #ea580c), white 82%);
+  --color-orange-200: color-mix(in srgb, var(--theme-primary, #ea580c), white 64%);
+  --color-orange-300: color-mix(in srgb, var(--theme-primary, #ea580c), white 42%);
+  --color-orange-400: color-mix(in srgb, var(--theme-primary, #ea580c), white 20%);
+  --color-orange-500: var(--theme-primary, #ea580c);
+  --color-orange-600: color-mix(in srgb, var(--theme-primary, #ea580c), black 10%);
+  --color-orange-700: color-mix(in srgb, var(--theme-primary, #ea580c), black 22%);
+  --color-orange-800: color-mix(in srgb, var(--theme-primary, #ea580c), black 34%);
+  --color-orange-900: color-mix(in srgb, var(--theme-primary, #ea580c), black 46%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-button, 
+.font-display {
+  font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+button,
 [role="button"],
 a {
   cursor: pointer;
 }
 
-.text-responsive { 
-  font-size: var(--sz-m); 
+.text-responsive {
+  font-size: var(--sz-m);
   line-height: var(--lh-m, normal);
   letter-spacing: var(--ls-m, normal);
-} 
-@media (min-width: 768px) { 
-  .text-responsive { 
-    font-size: var(--sz-t); 
+}
+
+@media (min-width: 768px) {
+  .text-responsive {
+    font-size: var(--sz-t);
     line-height: var(--lh-t, var(--lh-m, normal));
     letter-spacing: var(--ls-t, var(--ls-m, normal));
-  } 
-} 
-@media (min-width: 1024px) { 
-  .text-responsive { 
-    font-size: var(--sz-d); 
+  }
+}
+
+@media (min-width: 1024px) {
+  .text-responsive {
+    font-size: var(--sz-d);
     line-height: var(--lh-d, var(--lh-t, var(--lh-m, normal)));
     letter-spacing: var(--ls-d, var(--ls-t, var(--ls-m, normal)));
-  } 
+  }
 }
 
 /* Force normal word breaking to prevent letters splitting inside words */
-*, ::before, ::after {
+*,
+::before,
+::after {
   word-break: normal !important;
   overflow-wrap: break-word !important;
   hyphens: none !important;
 }
-
-
 
 /* Hero & Slider Entrance Animations */
 @keyframes heroFadeInUp {
@@ -79,6 +84,7 @@ a {
     opacity: 0;
     transform: translateY(20px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -90,6 +96,7 @@ a {
     opacity: 0;
     transform: translateX(30px) scale(0.96);
   }
+
   100% {
     opacity: 1;
     transform: translateX(0) scale(1);
@@ -120,13 +127,34 @@ a {
   animation: heroFadeInRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
 }
 
-
 /* Hide scrollbar for Chrome, Safari and Opera */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 /* Hide scrollbar for IE, Edge and Firefox */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+
+
+/* Hide Netlify injected badge, drawer and feedback widgets */
+iframe[src*="netlify"],
+iframe[id*="netlify"],
+iframe[title*="Netlify" i],
+div[id*="netlify"],
+div[class*="netlify-badge"],
+#netlify-badge,
+.netlify-badge,
+[data-netlify-deploy-id],
+#netlify-drawer {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  clip: rect(0, 0, 0, 0) !important;
 }

@@ -4,7 +4,7 @@ import { getCachedSettings } from '@/lib/cache';
 
 export default getRequestConfig(async () => {
   // Fetch language settings from 1-hour cached settings (avoids 2 uncached DB queries on every single page!)
-  let activeLanguage = 'de';
+  let activeLanguage = 'fr';
   let translationScope = 'all'; // 'frontend_only', 'admin_only', 'all'
 
   try {
@@ -17,7 +17,7 @@ export default getRequestConfig(async () => {
 
   // Only inspect request headers when scope actually differs between admin and storefront.
   // Calling headers() unconditionally forces EVERY page in Next.js to opt out of ISR / edge caching!
-  let locale = activeLanguage || 'de';
+  let locale = activeLanguage || 'fr';
   if (translationScope !== 'all') {
     let pathname = '/';
     try {
@@ -28,9 +28,9 @@ export default getRequestConfig(async () => {
     }
     const isAdminRoute = pathname.startsWith('/admin');
     if (translationScope === 'frontend_only') {
-      locale = isAdminRoute ? 'de' : activeLanguage;
+      locale = isAdminRoute ? 'fr' : activeLanguage;
     } else if (translationScope === 'admin_only') {
-      locale = isAdminRoute ? activeLanguage : 'de';
+      locale = isAdminRoute ? activeLanguage : 'fr';
     }
   }
 
@@ -46,7 +46,7 @@ export default getRequestConfig(async () => {
   } else if (locale === 'en') {
     messages = (await import('../../messages/en.json')).default;
   } else {
-    messages = (await import('../../messages/de.json')).default;
+    messages = (await import('../../messages/fr.json')).default;
   }
 
   return {

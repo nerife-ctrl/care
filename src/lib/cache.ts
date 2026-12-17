@@ -660,3 +660,63 @@ export const getCachedServiceProducts = unstable_cache(
   ['appliance-service-addons'],
   { tags: ['products'], revalidate: 3600 }
 );
+
+// Cached CAREI CONTAINERS homepage feed (products, category counts, approved reviews)
+export const getCachedCareiHomepageData = unstable_cache(
+  async () => {
+    const [products, categories, reviews] = await Promise.all([
+      prisma.product.findMany({
+        where: { isDeleted: false },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          price: true,
+          compareAtPrice: true,
+          images: true,
+          attributes: true,
+          discountLabel: true,
+          createdAt: true,
+          categories: {
+            select: { name: true, slug: true },
+          },
+          brand: {
+            select: { name: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 48,
+      }),
+      prisma.category.findMany({
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          _count: {
+            select: { products: { where: { isDeleted: false } } },
+          },
+        },
+        orderBy: { name: 'asc' },
+      }),
+      prisma.review.findMany({
+        where: { isApproved: true },
+        select: {
+          id: true,
+          rating: true,
+          comment: true,
+          reviewerName: true,
+          createdAt: true,
+          product: {
+            select: { title: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+      }),
+    ]);
+
+    return { products, categories, reviews };
+  },
+  ['carei-homepage-data'],
+  { tags: ['products', 'categories', 'reviews'], revalidate: 1800 }
+);

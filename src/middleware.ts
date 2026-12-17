@@ -22,9 +22,10 @@ export async function middleware(request: NextRequest) {
 
   // 1. Rate Limiting Check (Protection anti-DDoS / Brute force sur routes publiques)
   if (ratelimit && !isAdminRoute && !isPrefetch) {
-    // Get IP address from headers (Vercel sets x-forwarded-for)
+    // Get IP address from headers (Netlify sets x-nf-client-connection-ip; fallback to x-forwarded-for)
+    const nfIp = request.headers.get('x-nf-client-connection-ip');
     const forwardedFor = request.headers.get('x-forwarded-for');
-    const ip = forwardedFor ? forwardedFor.split(',')[0].trim() : (request as any).ip ?? '127.0.0.1';
+    const ip = nfIp?.trim() || (forwardedFor ? forwardedFor.split(',')[0].trim() : (request as any).ip ?? '127.0.0.1');
     
     // Check limit for this IP
     const { success, limit, reset, remaining } = await ratelimit.limit(`ratelimit_${ip}`);
