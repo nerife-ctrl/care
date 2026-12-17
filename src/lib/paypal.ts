@@ -59,7 +59,7 @@ export function validatePayPalDirectLink(rawUrl: string | null | undefined): {
 /**
  * Builds the final PayPal direct payment URL from a server-verified order total.
  * If `appendAmount` is true and the URL is a PayPal.Me profile link (without an amount already),
- * appends `/<amount><currency>` (e.g. `https://paypal.me/frankhausgeraete/242.99EUR`) so the
+ * appends `/<amount><currency>` (e.g. `https://paypal.me/careicontainers/242.99EUR`) so the
  * exact server-verified amount is pre-filled for the customer.
  */
 export function buildPayPalDirectPaymentUrl(

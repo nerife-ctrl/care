@@ -196,7 +196,7 @@ export default async function PreviewPage() {
       return {
         id: p.id,
         title: p.title,
-        subtitle: p.categoryName ? `${p.categoryName} • Energieeffizient & Modern` : 'Geprüfte Frank Hausgeräte Qualität',
+        subtitle: p.categoryName ? `${p.categoryName} • CAREI CONTAINERS` : 'Qualité certifiée CAREI CONTAINERS',
         price: p.price,
         compareAtPrice: p.compareAtPrice,
         image: p.images[0],

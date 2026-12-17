@@ -8,7 +8,7 @@ import { getTranslations } from 'next-intl/server';
 import { getCachedShopFilterMetadata } from '@/lib/cache';
 import { getCachedAllCategories } from '@/lib/categories';
 
-const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "FRANK HAUSGERÄTE";
+const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
 const isUuid = (str: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
@@ -19,7 +19,7 @@ export async function generateMetadata({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   const params = await searchParams;
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "FRANK HAUSGERÄTE";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
   // Extract category
   const categoryParams = params.category;
@@ -36,7 +36,7 @@ export async function generateMetadata({
     if (category) {
       return {
         title: category.metaTitle ? category.metaTitle : `${category.name} | ${storeName}`,
-        description: category.metaDescription || `Kaufen Sie ${category.name} günstig online bei ${storeName}.`,
+        description: category.metaDescription || `Commandez ${category.name} au meilleur prix chez ${storeName}.`,
         alternates: {
           canonical: `/shop?category=${category.slug}`,
         },
@@ -45,8 +45,8 @@ export async function generateMetadata({
   }
 
   return {
-    title: `Shop | ${storeName}`,
-    description: 'Entdecken Sie unser großes Sortiment an Kaminöfen, Pelletöfen, Brennholz und Holzbriketts.',
+    title: `Catalogue | ${storeName}`,
+    description: 'Découvrez notre catalogue complet de conteneurs maritimes, frigorifiques, isolés, modulaires et remorques.',
     alternates: {
       canonical: '/shop',
     },

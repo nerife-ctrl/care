@@ -66,7 +66,7 @@ const DEFAULT_CAREI_MENU = [
 ];
 
 export default function Header({
-  announcement = 'Stock permanent en France depuis 2011 • Livraison & déchargement camion-grue partout en France • Devis sous 24h',
+  announcement = 'Stock permanent en France depuis 2021 • Livraison & déchargement camion-grue partout en France • Devis sous 24h',
   logoImage = '',
   menuLinks = DEFAULT_CAREI_MENU,
   topBarLinks = [{ label: 'Suivi de commande', icon: 'truck', url: '/order-tracking' }],
@@ -75,10 +75,10 @@ export default function Header({
   categories = [],
   searchPlaceholder = "Rechercher un conteneur 20', bungalow, remorque...",
   mobileAboutTitle = 'À propos de CAREI CONTAINERS',
-  mobileAboutDesc = 'Vente de conteneurs maritimes, isolés, frigorifiques, bungalows modulaires et remorques partout en France depuis 2011.',
+  mobileAboutDesc = 'Vente de conteneurs maritimes, isolés, frigorifiques, bungalows modulaires et remorques partout en France depuis 2021.',
   mobileMenuLinks = DEFAULT_CAREI_MENU,
-  mobileContactAddress = '25 Rue Lamartine, 30000 Nîmes, France',
-  mobileContactPhone = '+33 7 54 01 40 58',
+  mobileContactAddress = '20 Rue Lamartine, 06000 Nice, France',
+  mobileContactPhone = '+33 7 54 01 40 68',
   mobileContactEmail = 'contact@careicontainers.com',
   mobileContactWebsite = 'https://careicontainers.com',
   mobileLogoHeight = '44',
@@ -181,7 +181,7 @@ export default function Header({
     setMounted(true);
   }, []);
 
-  const displayPhone = mobileContactPhone || '+33 7 54 01 40 58';
+  const displayPhone = mobileContactPhone || '+33 7 54 01 40 68';
   const displayEmail = mobileContactEmail || 'contact@careicontainers.com';
   const navItems = menuLinks && menuLinks.length > 0 ? menuLinks : DEFAULT_CAREI_MENU;
 

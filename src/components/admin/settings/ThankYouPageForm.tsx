@@ -11,7 +11,7 @@ export default function ThankYouPageForm({ initialSettings }: { initialSettings:
   const router = useRouter();
 
   // General & Header
-  const [eyebrow, setEyebrow] = useState(initialSettings.THANK_YOU_EYEBROW || 'WILLKOMMEN BEI FRANK HAUSGERÄTE');
+  const [eyebrow, setEyebrow] = useState(initialSettings.THANK_YOU_EYEBROW || 'BIENVENUE CHEZ CAREI CONTAINERS');
   const [title, setTitle] = useState(initialSettings.THANK_YOU_TITLE || 'Vielen Dank für Ihre Anmeldung!');
   const [subtitle, setSubtitle] = useState(initialSettings.THANK_YOU_SUBTITLE || 'Ihre Anmeldung wurde erfolgreich abgeschlossen.');
 
@@ -32,7 +32,7 @@ export default function ThankYouPageForm({ initialSettings }: { initialSettings:
   // Signoff & Footer message
   const [signoffHeading, setSignoffHeading] = useState(initialSettings.THANK_YOU_SIGNOFF_HEADING || 'Zuverlässige Technik. Erstklassiger Service. Mehr Lebensqualität.');
   const [signoffText, setSignoffText] = useState(initialSettings.THANK_YOU_SIGNOFF_TEXT || 'Vielen Dank, dass Sie Teil unserer Community sind. Bei allen Fragen rund um Ihre Geräte sind wir jederzeit gerne für Sie da!');
-  const [signoffName, setSignoffName] = useState(initialSettings.THANK_YOU_SIGNOFF_NAME || 'Ihr Team von Frank Hausgeräte e.K.');
+  const [signoffName, setSignoffName] = useState(initialSettings.THANK_YOU_SIGNOFF_NAME || 'Votre équipe CAREI CONTAINERS');
 
   // Checkout order confirmation page message
   const [orderSuccessMessage, setOrderSuccessMessage] = useState(initialSettings.ORDER_SUCCESS_MESSAGE || 'Vielen Dank. Ihre Bestellung ist bei uns eingegangen.');
@@ -356,7 +356,7 @@ export default function ThankYouPageForm({ initialSettings }: { initialSettings:
               type="text"
               value={bankTransferAccountHolder}
               onChange={(e) => setBankTransferAccountHolder(e.target.value)}
-              placeholder="z. B. Frank Hausgeräte e. K."
+              placeholder="ex. CAREI CONTAINERS"
               className="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:ring-amber-500"
             />
           </div>

@@ -886,8 +886,8 @@ export default function CheckoutClient({ settings, zones }: CheckoutClientProps)
                 <div className="flex items-center gap-2.5">
                   <span className="text-xl">🚛</span>
                   <div>
-                    <span className="font-extrabold text-xs sm:text-sm block text-emerald-950">Berechnete Versandkosten Frank Hausgeräte</span>
-                    <span className="text-emerald-700 font-medium">{customShipping.label} • {customShipping.district || 'Deutschland'}</span>
+                    <span className="font-extrabold text-xs sm:text-sm block text-emerald-950">Frais de livraison calculés CAREI CONTAINERS</span>
+                    <span className="text-emerald-700 font-medium">{customShipping.label} • {customShipping.district || 'France'}</span>
                   </div>
                 </div>
                 <span className="font-black text-xs sm:text-sm bg-emerald-600 text-white px-2.5 py-1 rounded-md shrink-0">

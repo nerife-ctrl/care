@@ -26,10 +26,10 @@ export default async function AccountDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-stone-100">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
-            Hallo, <span className="text-red-600">{username}</span>!
+            Bonjour, <span className="text-[#EA580C]">{username}</span> !
           </h2>
           <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
-            Willkommen in Ihrem persönlichen Kundenkonto bei Frank Hausgeräte.
+            Bienvenue dans votre espace client personnel CAREI CONTAINERS.
           </p>
         </div>
         <div className="text-xs">

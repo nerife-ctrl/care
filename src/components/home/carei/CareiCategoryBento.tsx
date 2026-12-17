@@ -10,11 +10,13 @@ import {
 
 interface CareiCategoryBentoProps {
   categoryCounts: Partial<Record<CareiCategorySlug, number>>;
+  categoryMinPrices: Partial<Record<CareiCategorySlug, number>>;
   onSelectCategory: (slug: CareiCategorySlug) => void;
 }
 
 export default function CareiCategoryBento({
   categoryCounts,
+  categoryMinPrices,
   onSelectCategory,
 }: CareiCategoryBentoProps) {
   const featured = CAREI_CATEGORIES.filter((c) => c.featured);
@@ -35,14 +37,15 @@ export default function CareiCategoryBento({
           </div>
           <p className="text-sm sm:text-base text-slate-600 max-w-md">
             Stockage industriel, chaîne du froid, chantier modulaire ou transport équestre :
-            explorez une gamme triée sur le volet.
+            explorez notre catalogue réel en stock.
           </p>
         </div>
 
         {/* Top Row: 2 Featured Large Bento Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {featured.map((cat) => {
-            const count = categoryCounts[cat.slug] ?? cat.fallbackCount;
+            const count = categoryCounts[cat.slug] ?? 0;
+            const minPrice = categoryMinPrices[cat.slug];
             return (
               <button
                 key={cat.slug}
@@ -63,10 +66,10 @@ export default function CareiCategoryBento({
                 />
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-xs font-bold text-[#0B1120] shadow-xs tabular-nums">
-                    {count} offres disponibles
+                    {count} offre{count > 1 ? 's' : ''} en stock
                   </span>
                   <span className="inline-flex items-center rounded-full bg-[#EA580C] px-3 py-1 text-xs font-bold text-white shadow-xs tabular-nums">
-                    À partir de {formatEuro(cat.startingPrice)}
+                    {minPrice ? `À partir de ${formatEuro(minPrice)}` : 'Sur devis'}
                   </span>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-7 flex items-end justify-between gap-4">
@@ -95,7 +98,8 @@ export default function CareiCategoryBento({
         {/* Bottom Row: 4 Structured Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {secondary.map((cat) => {
-            const count = categoryCounts[cat.slug] ?? cat.fallbackCount;
+            const count = categoryCounts[cat.slug] ?? 0;
+            const minPrice = categoryMinPrices[cat.slug];
             return (
               <button
                 key={cat.slug}
@@ -112,7 +116,7 @@ export default function CareiCategoryBento({
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <span className="absolute top-3 left-3 rounded-full bg-[#0B1120]/85 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 tabular-nums">
-                    {count} offres
+                    {count} offre{count > 1 ? 's' : ''}
                   </span>
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between">
@@ -126,7 +130,7 @@ export default function CareiCategoryBento({
                   </div>
                   <div className="mt-4 pt-3.5 border-t border-slate-200/80 flex items-center justify-between">
                     <span className="text-xs font-bold text-[#0B1120] tabular-nums">
-                      Dès {formatEuro(cat.startingPrice)}
+                      {minPrice ? `Dès ${formatEuro(minPrice)}` : 'Sur devis'}
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C]">
                       <span>Explorer</span>

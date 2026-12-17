@@ -1,7 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { submitContactMessage } from '@/actions/contact';
+
+const PROJECT_SUBJECTS = [
+  'Devis conteneur maritime / isolé / frigo',
+  'Bungalow modulaire / Tiny Home',
+  'Remorque / Van chevaux (Cheval Liberté, Debon, Böckmann)',
+  'Livraison & déchargement camion-grue',
+  'Financement & paiement pro',
+  'Garantie & service après-vente',
+  'Autre demande',
+];
 
 export default function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -21,100 +32,146 @@ export default function ContactForm() {
       setFeedback(res.error);
     } else if (res.success) {
       setStatus('success');
-      setFeedback(res.message || 'Ihre Nachricht wurde erfolgreich gesendet!');
+      setFeedback(
+        res.message ||
+          'Votre message a bien été envoyé ! Un conseiller CAREI CONTAINERS vous répondra sous 24h.'
+      );
       form.reset();
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
       {status === 'success' && (
-        <div className="bg-emerald-50 text-emerald-800 p-4 rounded-lg border border-emerald-200 text-sm flex items-start gap-3">
+        <div className="bg-emerald-50 text-emerald-900 p-4 rounded-xl border border-emerald-200 text-sm flex items-start gap-3">
           <svg className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
           </svg>
           <div>
-            <p className="font-semibold">Vielen Dank für Ihre Nachricht!</p>
-            <p className="text-emerald-700 mt-0.5">{feedback}</p>
+            <p className="font-bold">Merci pour votre message !</p>
+            <p className="text-emerald-800 mt-0.5 text-xs sm:text-sm">{feedback}</p>
           </div>
         </div>
       )}
 
       {status === 'error' && (
-        <div className="bg-red-50 text-red-800 p-4 rounded-lg border border-red-200 text-sm flex items-start gap-3">
+        <div className="bg-red-50 text-red-900 p-4 rounded-xl border border-red-200 text-sm flex items-start gap-3">
           <svg className="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
           </svg>
-          <p>{feedback}</p>
+          <p className="text-xs sm:text-sm">{feedback}</p>
         </div>
       )}
 
-      {/* Field 1: Name */}
-      <div>
-        <label htmlFor="contact-name" className="block text-xs sm:text-sm font-semibold text-gray-800 mb-1.5">
-          Ihr vollständiger Name <span className="text-red-500">*</span>
-        </label>
-        <input
-          id="contact-name"
-          type="text"
-          name="name"
-          required
-          autoComplete="name"
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-md text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-neutral-900 focus:border-neutral-900 transition"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div>
+          <label htmlFor="contact-name" className="block text-xs font-bold text-slate-700 mb-1.5">
+            Nom complet <span className="text-[#EA580C]">*</span>
+          </label>
+          <input
+            id="contact-name"
+            type="text"
+            name="name"
+            required
+            autoComplete="name"
+            placeholder="Jean Dupont"
+            className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#EA580C] transition"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="contact-email" className="block text-xs font-bold text-slate-700 mb-1.5">
+            E-mail <span className="text-[#EA580C]">*</span>
+          </label>
+          <input
+            id="contact-email"
+            type="email"
+            name="email"
+            required
+            autoComplete="email"
+            placeholder="vous@exemple.fr"
+            className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#EA580C] transition"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="contact-phone" className="block text-xs font-bold text-slate-700 mb-1.5">
+            Téléphone
+          </label>
+          <input
+            id="contact-phone"
+            type="tel"
+            name="phone"
+            autoComplete="tel"
+            placeholder="+33 6 12 34 56 78"
+            className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#EA580C] transition"
+          />
+        </div>
       </div>
 
-      {/* Field 2: Email */}
       <div>
-        <label htmlFor="contact-email" className="block text-xs sm:text-sm font-semibold text-gray-800 mb-1.5">
-          Ihre E-Mail-Adresse <span className="text-red-500">*</span>
+        <label htmlFor="contact-subject" className="block text-xs font-bold text-slate-700 mb-1.5">
+          Objet / Type de projet <span className="text-[#EA580C]">*</span>
         </label>
-        <input
-          id="contact-email"
-          type="email"
-          name="email"
-          required
-          autoComplete="email"
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-md text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-neutral-900 focus:border-neutral-900 transition"
-        />
-      </div>
-
-      {/* Field 3: Subject */}
-      <div>
-        <label htmlFor="contact-subject" className="block text-xs sm:text-sm font-semibold text-gray-800 mb-1.5">
-          Betreff der Nachricht <span className="text-red-500">*</span>
-        </label>
-        <input
+        <select
           id="contact-subject"
-          type="text"
           name="subject"
           required
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-md text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-neutral-900 focus:border-neutral-900 transition"
-        />
+          defaultValue={PROJECT_SUBJECTS[0]}
+          className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#EA580C] transition"
+        >
+          {PROJECT_SUBJECTS.map((subj) => (
+            <option key={subj} value={subj}>
+              {subj}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {/* Field 4: Message */}
       <div>
-        <label htmlFor="contact-message" className="block text-xs sm:text-sm font-semibold text-gray-800 mb-1.5">
-          Ihre Nachricht <span className="text-red-500">*</span>
+        <label htmlFor="contact-message" className="block text-xs font-bold text-slate-700 mb-1.5">
+          Message <span className="text-[#EA580C]">*</span>
         </label>
         <textarea
           id="contact-message"
           name="message"
           required
-          rows={6}
-          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-md text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-neutral-900 focus:border-neutral-900 transition resize-y"
+          rows={5}
+          placeholder="Précisez le modèle ou les dimensions souhaitées (8', 10', 20', 40'), votre commune de livraison et tout besoin d'aménagement..."
+          className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#EA580C] transition resize-y"
         />
       </div>
 
-      {/* Submit Button */}
-      <div className="pt-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+        <label className="inline-flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            required
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#EA580C] focus:ring-[#EA580C]"
+          />
+          <span>
+            J&apos;accepte la{' '}
+            <Link
+              href="/politique-de-confidentialite"
+              className="text-[#EA580C] font-semibold hover:underline"
+            >
+              politique de confidentialité
+            </Link>{' '}
+            et le traitement de ma demande.
+          </span>
+        </label>
+
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="bg-[#18181b] hover:bg-neutral-800 text-white font-bold text-xs tracking-wider uppercase py-3.5 px-8 rounded transition duration-200 disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs sm:text-sm py-3 px-7 rounded-xl shadow-sm shadow-orange-600/20 transition disabled:opacity-60 cursor-pointer shrink-0"
         >
-          {status === 'loading' ? 'WIRD GESENDET...' : 'NACHRICHT SENDEN'}
+          <span>{status === 'loading' ? 'Envoi en cours...' : 'Envoyer ma demande'}</span>
+          {status !== 'loading' && (
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          )}
         </button>
       </div>
     </form>

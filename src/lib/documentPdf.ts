@@ -334,10 +334,10 @@ export async function generateManualDocumentPDF(payload: ManualDocumentPayload):
         try {
           doc.image(logoBuffer, 50, headerTop, { fit: [150, 48] });
         } catch {
-          doc.fillColor(accentColor).font('Helvetica-Bold').fontSize(18).text(payload.companyName || 'FRANK HAUSGERÄTE', 50, headerTop + 8);
+          doc.fillColor(accentColor).font('Helvetica-Bold').fontSize(18).text(payload.companyName || 'CAREI CONTAINERS', 50, headerTop + 8);
         }
       } else {
-        doc.fillColor(accentColor).font('Helvetica-Bold').fontSize(18).text(payload.companyName || 'FRANK HAUSGERÄTE', 50, headerTop + 8);
+        doc.fillColor(accentColor).font('Helvetica-Bold').fontSize(18).text(payload.companyName || 'CAREI CONTAINERS', 50, headerTop + 8);
       }
 
       doc
@@ -348,7 +348,7 @@ export async function generateManualDocumentPDF(payload: ManualDocumentPayload):
 
       let issuerY = headerTop + 26;
       doc.font('Helvetica-Bold').fontSize(9).fillColor('#1e293b')
-        .text(payload.companyName || 'Frank Hausgeräte e. K.', 250, issuerY, { width: 295, align: 'right' });
+        .text(payload.companyName || 'CAREI CONTAINERS', 250, issuerY, { width: 295, align: 'right' });
       issuerY += 12;
 
       doc.font('Helvetica').fontSize(8.2).fillColor('#64748b');
@@ -806,11 +806,11 @@ export async function generateManualDocumentPDF(payload: ManualDocumentPayload):
               doc.image(logoBuffer, 50, topY, { fit: [130, 38] });
             } catch {
               doc.fillColor(accentColor).font('Helvetica-Bold').fontSize(15)
-                .text(payload.companyName || 'FRANK HAUSGERÄTE', 50, topY + 6);
+                .text(payload.companyName || 'CAREI CONTAINERS', 50, topY + 6);
             }
           } else {
             doc.fillColor(accentColor).font('Helvetica-Bold').fontSize(15)
-              .text(payload.companyName || 'FRANK HAUSGERÄTE', 50, topY + 6);
+              .text(payload.companyName || 'CAREI CONTAINERS', 50, topY + 6);
           }
 
           doc.fillColor(accentColor).font('Helvetica-Bold').fontSize(18)

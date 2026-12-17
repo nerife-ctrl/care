@@ -10,9 +10,9 @@ export default function ThankYouContent({ initialSettings }: { initialSettings?:
   const isConfirmed = searchParams.get('newsletter') === 'confirmed';
   const [copied, setCopied] = useState(false);
 
-  const eyebrow = initialSettings?.THANK_YOU_EYEBROW || 'WILLKOMMEN BEI FRANK HAUSGERÄTE';
-  const title = initialSettings?.THANK_YOU_TITLE || 'Vielen Dank für Ihre Anmeldung!';
-  const subtitle = initialSettings?.THANK_YOU_SUBTITLE || 'Ihre Anmeldung wurde erfolgreich abgeschlossen.';
+  const eyebrow = initialSettings?.THANK_YOU_EYEBROW || 'BIENVENUE CHEZ CAREI CONTAINERS';
+  const title = initialSettings?.THANK_YOU_TITLE || 'Merci pour votre inscription !';
+  const subtitle = initialSettings?.THANK_YOU_SUBTITLE || 'Votre inscription a bien été enregistrée.';
 
   const section1Heading = initialSettings?.THANK_YOU_SECTION1_HEADING || 'Qualität und Komfort für Ihr Zuhause.';
   const section1Text = initialSettings?.THANK_YOU_SECTION1_TEXT || 'Freuen Sie sich auf exklusive Angebote, wertvolle Expertentipps und die besten Haushaltsgeräte für ein modernes und energieeffizientes Zuhause.';
@@ -28,9 +28,9 @@ export default function ThankYouContent({ initialSettings }: { initialSettings?:
   const ctaText = initialSettings?.THANK_YOU_CTA_TEXT || 'PRODUKTE JETZT ENTDECKEN';
   const ctaUrl = initialSettings?.THANK_YOU_CTA_URL || '/produkt';
 
-  const signoffHeading = initialSettings?.THANK_YOU_SIGNOFF_HEADING || 'Zuverlässige Technik. Erstklassiger Service. Mehr Lebensqualität.';
-  const signoffText = initialSettings?.THANK_YOU_SIGNOFF_TEXT || 'Vielen Dank, dass Sie Teil unserer Community sind. Bei allen Fragen rund um Ihre Geräte sind wir jederzeit gerne für Sie da!';
-  const signoffName = initialSettings?.THANK_YOU_SIGNOFF_NAME || 'Ihr Team von Frank Hausgeräte e.K.';
+  const signoffHeading = initialSettings?.THANK_YOU_SIGNOFF_HEADING || 'Qualité industrielle. Service réactif. Livraison France & Europe.';
+  const signoffText = initialSettings?.THANK_YOU_SIGNOFF_TEXT || 'Merci de votre confiance. Pour toute question sur nos conteneurs, bungalows ou remorques, notre équipe basée à Nice est à votre écoute !';
+  const signoffName = initialSettings?.THANK_YOU_SIGNOFF_NAME || 'L’équipe CAREI CONTAINERS';
 
   const handleCopy = async () => {
     try {

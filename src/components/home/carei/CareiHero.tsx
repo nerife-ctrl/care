@@ -75,7 +75,7 @@ export default function CareiHero({
           {/* Eyebrow Pill */}
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 text-[11px] sm:text-xs font-bold tracking-wider uppercase text-orange-300 mb-6 animate-hero-tag">
             <span className="h-2 w-2 rounded-full bg-[#EA580C]" />
-            <span>STOCK PERMANENT EN FRANCE • DEPUIS 2011</span>
+            <span>STOCK PERMANENT EN FRANCE • DEPUIS 2021</span>
           </div>
 
           {/* Display H1 */}
@@ -223,9 +223,9 @@ export default function CareiHero({
           </div>
           <div>
             <p className="font-display text-2xl sm:text-3xl font-extrabold text-white">
-              Depuis 2011
+              Depuis 2021
             </p>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">Basé à Nîmes • Pro &amp; Particuliers</p>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">Basé à Nice • Pro &amp; Particuliers</p>
           </div>
         </div>
       </div>

@@ -6,8 +6,8 @@ import ThankYouContent from './ThankYouContent';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Vielen Dank für Ihre Anmeldung | Frank Hausgeräte',
-  description: 'Ihre Anmeldung war erfolgreich. Nutzen Sie Ihren exklusiven Willkommensgutschein!',
+  title: 'Merci pour votre inscription | CAREI CONTAINERS',
+  description: 'Votre inscription a bien été enregistrée chez CAREI CONTAINERS.',
   robots: {
     index: false,
     follow: true,

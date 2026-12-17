@@ -51,7 +51,7 @@ const TRUST_ITEMS = [
   },
   {
     title: 'Devis détaillé sous 24h',
-    description: 'Un conseiller technique basé à Nîmes vous accompagne de A à Z.',
+    description: 'Un conseiller technique basé à Nice vous accompagne de A à Z.',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path

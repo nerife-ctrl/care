@@ -14,29 +14,29 @@ export async function generateMetadata({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "Frank Hausgeräte";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
   if (!slug || slug.length === 0) {
-    return { title: `Kategorie nicht gefunden - ${storeName}` };
+    return { title: `Catégorie introuvable - ${storeName}` };
   }
 
   const category = await getCategoryByPathSegments(slug);
   if (!category) {
-    return { title: `Kategorie nicht gefunden - ${storeName}` };
+    return { title: `Catégorie introuvable - ${storeName}` };
   }
 
   const canonicalPath = await getCategoryCanonicalPath(category);
 
   return {
-    title: category.metaTitle ? category.metaTitle : `${category.name} online kaufen | ${storeName}`,
-    description: category.metaDescription || `Entdecken Sie erstklassige Produkte der Kategorie ${category.name} bei Frank Hausgeräte zu attraktiven Preisen und mit schneller Lieferung.`,
+    title: category.metaTitle ? category.metaTitle : `${category.name} | ${storeName}`,
+    description: category.metaDescription || `Découvrez notre sélection ${category.name} chez ${storeName}, livraison rapide avec camion-grue en France et en Europe.`,
     keywords: category.metaKeywords || undefined,
     alternates: {
       canonical: `${SITE_URL}${canonicalPath}`,
     },
     openGraph: {
       title: category.metaTitle || `${category.name} | ${storeName}`,
-      description: category.metaDescription || `Entdecken Sie ${category.name} bei Frank Hausgeräte mit 2 Jahren Garantie und schnellem Versand.`,
+      description: category.metaDescription || `Découvrez ${category.name} chez ${storeName} avec garantie et livraison rapide.`,
       url: `${SITE_URL}${canonicalPath}`,
       siteName: storeName,
       type: 'website',

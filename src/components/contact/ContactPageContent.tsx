@@ -1,176 +1,209 @@
-import Image from 'next/image';
+import Link from 'next/link';
 import ContactForm from './ContactForm';
+import CareiLogo from '@/components/brand/CareiLogo';
+
+const OPENING_HOURS = [
+  { day: 'Lundi', hours: '9h00 – 18h00', open: true },
+  { day: 'Mardi', hours: '9h00 – 18h00', open: true },
+  { day: 'Mercredi', hours: '9h00 – 18h00', open: true },
+  { day: 'Jeudi', hours: '9h00 – 18h00', open: true },
+  { day: 'Vendredi', hours: '9h00 – 18h00', open: true },
+  { day: 'Samedi', hours: '9h00 – 12h00', open: true },
+  { day: 'Dimanche', hours: 'Fermé', open: false },
+];
 
 export default function ContactPageContent() {
   return (
-    <div className="min-h-screen bg-white text-gray-900 font-sans">
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        {/* Main 2-column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+      {/* Dark Architectural Hero Banner */}
+      <section className="bg-[#0B1120] text-white border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-[11px] font-bold tracking-[0.18em] uppercase text-orange-300">
+            <span className="h-2 w-2 rounded-full bg-[#EA580C]" />
+            <span>CONTACT &amp; DEVIS • NICE, FRANCE</span>
+          </span>
+          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white mt-4">
+            Contactez-nous
+          </h1>
+          <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+            <strong className="text-white">CAREI CONTAINERS</strong> est spécialisé depuis 2021 dans la
+            vente et la location de conteneurs maritimes, offshores, réfrigérés, isolés, bungalows
+            modulaires, tiny homes ainsi que de remorques et vans chevaux. Notre équipe basée à Nice
+            accompagne professionnels et particuliers partout en France et en Europe.
+          </p>
+        </div>
+      </section>
 
-          {/* Left Column: Image & Legal Text */}
-          <div>
-            {/* Showroom Image */}
-            <div className="overflow-hidden rounded-lg border border-gray-100 shadow-sm mb-8">
-              <Image
-                src="/images/contact-frank-hausgeraete.jpg"
-                alt="FRANK HAUSGERÄTE Showroom"
-                width={640}
-                height={440}
-                className="w-full h-auto object-cover"
-                priority
-              />
+      {/* Main 2-Column Section */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Column: Coordinates, Opening Hours, RGPD */}
+          <div className="lg:col-span-5 space-y-6">
+            {/* Direct Coordinates Card */}
+            <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs space-y-5">
+              <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <CareiLogo variant="dark" compact />
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-700 tabular-nums">
+                  SIRET : 850 696 691 00029
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Adresse</p>
+                    <p className="text-sm font-semibold text-[#0B1120] mt-0.5">
+                      20 Rue Lamartine, 06000 Nice, France
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Téléphone direct</p>
+                    <a
+                      href="tel:+33754014068"
+                      className="font-display text-xl sm:text-2xl font-extrabold text-[#EA580C] hover:text-[#C2410C] transition mt-0.5 inline-block tabular-nums"
+                    >
+                      +33 7 54 01 40 68
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">E-mail commercial</p>
+                    <a
+                      href="mailto:contact@careicontainers.com"
+                      className="text-sm font-bold text-[#0B1120] hover:text-[#EA580C] transition mt-0.5 inline-block break-all"
+                    >
+                      contact@careicontainers.com
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Section 1: Verarbeitung personenbezogener Daten */}
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 tracking-tight">
-              Verarbeitung personenbezogener Daten
-            </h2>
-            <div className="text-sm text-gray-600 leading-relaxed space-y-3">
-              <p>
-                <strong className="text-gray-900 font-bold">FRANK HAUSGERÄTE</strong> verpflichtet sich, die Vertraulichkeit der über diese Website erhobenen personenbezogenen Daten zu wahren.
-              </p>
-              <p>
-                Ohne ausdrückliche Zustimmung des Nutzers werden keine personenbezogenen Daten erhoben.
-              </p>
-              <p>
-                Gemäß der Verordnung (EU) 2016/679 (Datenschutz-Grundverordnung – DSGVO) haben Nutzer folgende Rechte:
-              </p>
-              <ul className="list-disc pl-5 space-y-1 text-gray-600 my-2">
-                <li>Recht auf Auskunft</li>
-                <li>Recht auf Berichtigung</li>
-                <li>Recht auf Löschung</li>
-                <li>Recht auf Einschränkung der Verarbeitung</li>
-                <li>Recht auf Widerspruch</li>
-              </ul>
-              <p className="pt-2">
-                Bei Fragen zum Schutz personenbezogener Daten oder zur Ausübung dieser Rechte wenden Sie sich bitte an:{' '}
-                <a
-                  href="mailto:kontakt@frankhausgeraete.de"
-                  className="text-red-600 hover:text-red-700 font-medium hover:underline"
-                >
-                  kontakt@frankhausgeraete.de
-                </a>
-              </p>
-            </div>
-
-            {/* Section 2: Haftungsbeschränkung */}
-            <div className="mt-8 pt-4">
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 tracking-tight">
-                Haftungsbeschränkung
+            {/* Opening Hours Card */}
+            <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs">
+              <h2 className="font-display text-lg font-extrabold text-[#0B1120] mb-4">
+                Heures d&apos;ouverture
               </h2>
-              <div className="text-sm text-gray-600 leading-relaxed space-y-3">
-                <p>
-                  <strong className="text-gray-900 font-bold">FRANK HAUSGERÄTE</strong> trifft alle zumutbaren Vorkehrungen, um die Richtigkeit und Aktualität der auf dieser Website bereitgestellten Informationen sicherzustellen. Trotzdem kann das Unternehmen nicht für etwaige Fehler oder Auslassungen haftbar gemacht werden.
-                </p>
-                <p>
-                  Der Zugriff auf die Website sowie deren Nutzung erfolgen auf eigene Verantwortung des Nutzers.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Support Text & Contact Form */}
-          <div>
-            {/* Schnelle Hilfe */}
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 tracking-tight">
-              Schnelle Hilfe
-            </h2>
-            <div className="text-sm text-gray-600 leading-relaxed space-y-3 mb-8">
-              <div>
-                <p className="font-bold text-gray-900 text-sm sm:text-base">
-                  Sie haben eine Frage? Benötigen Sie schnelle Hilfe?
-                </p>
-                <p className="text-gray-600">Unser Team ist für Sie da!</p>
-              </div>
-              <p>
-                Egal ob es um unsere Produkte, Ihre Bestellung oder eine persönliche Beratung geht – schreiben Sie uns einfach über den{' '}
-                <strong className="text-gray-900 font-bold">Live-Chat</strong> oder per{' '}
-                <strong className="text-gray-900 font-bold">E-mail</strong>. Schnell, unkompliziert und direkt – wir antworten Ihnen so rasch wie möglich.
-              </p>
-              <p>
-                Wir sind gerne für Sie da, um Ihnen den bestmöglichen Service zu bieten. Zögern Sie also nicht – schreiben Sie uns, wir helfen Ihnen gerne weiter!
-              </p>
+              <dl className="divide-y divide-slate-100 text-xs sm:text-sm">
+                {OPENING_HOURS.map((row) => (
+                  <div key={row.day} className="py-2 flex items-center justify-between gap-4">
+                    <dt className="font-semibold text-slate-600">{row.day}</dt>
+                    <dd
+                      className={`font-bold tabular-nums ${
+                        row.open ? 'text-[#0B1120]' : 'text-slate-400'
+                      }`}
+                    >
+                      {row.hours}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
-            {/* Form Title & Subtitle */}
-            <div className="mb-6">
-              <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1.5">
-                Benötigen Sie Informationen? Kontaktieren Sie uns.
+            {/* RGPD Protection Summary */}
+            <div className="rounded-2xl bg-white border border-slate-200 p-6 text-xs text-slate-600 leading-relaxed space-y-2">
+              <h3 className="text-sm font-bold text-[#0B1120]">
+                Protection de vos données (RGPD)
               </h3>
-              <p className="text-sm sm:text-base font-semibold text-gray-700">
-                Füllen Sie Das Untenstehende Formular Aus
+              <p>
+                Les informations saisies sont exclusivement utilisées par{' '}
+                <strong className="text-[#0B1120]">CAREI CONTAINERS</strong> pour traiter votre
+                demande de devis ou d&apos;information. Conformément au RGPD, vous disposez d&apos;un
+                droit d&apos;accès, de rectification et de suppression en écrivant à{' '}
+                <a href="mailto:contact@careicontainers.com" className="text-[#EA580C] font-semibold hover:underline">
+                  contact@careicontainers.com
+                </a>
+                .
               </p>
+              <Link
+                href="/politique-de-confidentialite"
+                className="inline-block font-bold text-[#0B1120] hover:text-[#EA580C] transition"
+              >
+                Consulter la politique de confidentialité &rarr;
+              </Link>
             </div>
-
-            {/* Contact Form */}
-            <ContactForm />
           </div>
 
+          {/* Right Column: Elevated Form Card + CAREI Note */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
+              <div className="mb-6 pb-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0B1120]">
+                    Envoyez-nous votre demande
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                    Réponse personnalisée sous 24h ouvrées avec chiffrage livraison camion-grue.
+                  </p>
+                </div>
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1 text-xs font-bold">
+                  Devis gratuit
+                </span>
+              </div>
+
+              <ContactForm />
+            </div>
+
+            <div className="rounded-2xl bg-slate-100 border border-slate-200/80 p-5 sm:p-6 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              N&apos;hésitez pas à nous contacter pour obtenir des précisions techniques sur nos
+              conteneurs maritimes, isolés, frigorifiques, offshores, nos bungalows modulaires, tiny
+              homes et nos remorques &amp; vans chevaux, ainsi que sur nos options de financement et
+              d&apos;aménagement sur mesure. Merci de faire confiance à{' '}
+              <strong className="text-[#0B1120]">CAREI CONTAINERS</strong>.
+            </div>
+          </div>
         </div>
 
-        {/* Bottom Contact Info Bar (4 Columns) */}
-        <div className="mt-16 sm:mt-20 pt-8 border-t border-gray-200">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-
-            {/* 1. Address */}
-            <div className="flex items-start gap-3.5">
-              <div className="text-[#ea580c] shrink-0 mt-0.5">
-                <svg className="w-8 h-8 fill-current" viewBox="0 0 24 24">
-                  <path fillRule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="text-xs sm:text-sm text-gray-700 leading-snug">
-                <p className="font-semibold text-gray-900">Wildbader Straße 51 75394</p>
-                <p className="text-gray-600">Oberreichenbach Deutschland</p>
-              </div>
-            </div>
-
-            {/* 2. Live Chat */}
-            <div className="flex items-start gap-3.5">
-              <div className="text-[#ea580c] shrink-0 mt-0.5">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a.75.75 0 01-.874-.874 5.967 5.967 0 011.057-3.035C4.03 15.656 3 13.916 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
-                </svg>
-              </div>
-              <div className="text-xs sm:text-sm leading-snug">
-                <p className="font-semibold text-gray-900">Schnelle Kommunikation?</p>
-                <p className="text-gray-600">Chatten Sie mit uns</p>
-              </div>
-            </div>
-
-            {/* 3. Email */}
-            <div className="flex items-start gap-3.5">
-              <div className="text-[#ea580c] shrink-0 mt-0.5">
-                <svg className="w-8 h-8 fill-current" viewBox="0 0 24 24">
-                  <path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" />
-                  <path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z" />
-                </svg>
-              </div>
-              <div className="text-xs sm:text-sm leading-snug">
-                <p className="font-semibold text-gray-900">Senden Sie uns eine E-Mail: :</p>
-                <a
-                  href="mailto:kontakt@frankhausgeraete.de"
-                  className="text-red-600 hover:text-red-700 hover:underline font-medium break-all"
-                >
-                  kontakt@frankhausgeraete.de
-                </a>
-              </div>
-            </div>
-
-            {/* 4. Opening Hours */}
-            <div className="flex items-start gap-3.5">
-              <div className="text-[#ea580c] shrink-0 mt-0.5">
-                <svg className="w-8 h-8 fill-current" viewBox="0 0 24 24">
-                  <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="text-xs sm:text-sm leading-snug">
-                <p className="font-semibold text-gray-900">Öffnungszeiten:</p>
-                <p className="text-gray-600">09:00-20:00</p>
-              </div>
-            </div>
-
+        {/* Bottom 4-Pillar Info Strip */}
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="rounded-2xl bg-white border border-slate-200 p-5">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">Siège social</p>
+            <p className="font-display text-base font-extrabold text-[#0B1120] mt-1">
+              20 Rue Lamartine, 06000 Nice
+            </p>
+            <p className="text-xs text-slate-500 mt-1">France • Livraison Europe</p>
+          </div>
+          <div className="rounded-2xl bg-white border border-slate-200 p-5">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">Téléphone</p>
+            <a href="tel:+33754014068" className="font-display text-base font-extrabold text-[#0B1120] hover:text-[#EA580C] transition mt-1 block tabular-nums">
+              +33 7 54 01 40 68
+            </a>
+            <p className="text-xs text-slate-500 mt-1">Lun–Ven 9h–18h • Sam 9h–12h</p>
+          </div>
+          <div className="rounded-2xl bg-white border border-slate-200 p-5">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">E-mail</p>
+            <a href="mailto:contact@careicontainers.com" className="font-display text-base font-extrabold text-[#0B1120] hover:text-[#EA580C] transition mt-1 block break-all">
+              contact@careicontainers.com
+            </a>
+            <p className="text-xs text-slate-500 mt-1">Réponse sous 24h ouvrées</p>
+          </div>
+          <div className="rounded-2xl bg-white border border-slate-200 p-5">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">Identification</p>
+            <p className="font-display text-base font-extrabold text-[#0B1120] mt-1 tabular-nums">
+              SIRET 850 696 691 00029
+            </p>
+            <p className="text-xs text-slate-500 mt-1">CAREI CONTAINERS • Depuis 2021</p>
           </div>
         </div>
       </main>

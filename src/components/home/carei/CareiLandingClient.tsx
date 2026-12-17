@@ -21,6 +21,8 @@ import {
 interface CareiLandingClientProps {
   catalogItems: CareiCatalogItem[];
   categoryCounts: Partial<Record<CareiCategorySlug, number>>;
+  categoryMinPrices: Partial<Record<CareiCategorySlug, number>>;
+  sizeMinPrices: Partial<Record<CareiSizeSpec['id'], number>>;
   reviews: CareiReviewItem[];
   totalUnitsCount: number;
 }
@@ -28,6 +30,8 @@ interface CareiLandingClientProps {
 export default function CareiLandingClient({
   catalogItems,
   categoryCounts,
+  categoryMinPrices,
+  sizeMinPrices,
   reviews,
   totalUnitsCount,
 }: CareiLandingClientProps) {
@@ -58,7 +62,7 @@ export default function CareiLandingClient({
       if (conditionFilter !== 'all' && item.condition !== conditionFilter) {
         return false;
       }
-      if (maxBudget !== null && item.price > maxBudget) {
+      if (maxBudget !== null && (item.price <= 0 || item.price > maxBudget)) {
         return false;
       }
       if (q) {
@@ -81,6 +85,11 @@ export default function CareiLandingClient({
 
   const trailerItems = useMemo(
     () => catalogItems.filter((item) => item.categorySlug === 'remorques'),
+    [catalogItems]
+  );
+
+  const hasAccessoires = useMemo(
+    () => catalogItems.some((item) => item.categorySlug === 'accessoires'),
     [catalogItems]
   );
 
@@ -107,7 +116,7 @@ export default function CareiLandingClient({
   const handleRequestItemQuote = (item: CareiCatalogItem) => {
     setQuoteSubject(`Devis pour : ${item.title}`);
     setQuoteDetails(
-      `Bonjour,\nJe souhaite recevoir un devis (avec option livraison) pour :\n- Modèle : ${item.title}\n- Catégorie : ${item.categoryName}\n- État : ${item.condition} (${item.year})\n- Tarif affiché : ${formatEuro(item.price)} HT`
+      `Bonjour,\nJe souhaite recevoir un devis (avec option livraison) pour :\n- Modèle : ${item.title}\n- Catégorie : ${item.categoryName}\n- État : ${item.condition}${item.year ? ` (${item.year})` : ''}\n- Tarif affiché : ${item.price > 0 ? `${formatEuro(item.price)} HT` : 'Sur devis'}`
     );
     scrollToElement('devis-express');
   };
@@ -139,11 +148,13 @@ export default function CareiLandingClient({
 
       <CareiCategoryBento
         categoryCounts={categoryCounts}
+        categoryMinPrices={categoryMinPrices}
         onSelectCategory={handleSelectCategoryFromBento}
       />
 
       <CareiCatalogSection
         items={filteredItems}
+        hasAccessoires={hasAccessoires}
         activeCategory={categoryFilter}
         onCategoryChange={setCategoryFilter}
         conditionFilter={conditionFilter}
@@ -155,6 +166,7 @@ export default function CareiLandingClient({
       />
 
       <CareiSizeComparator
+        sizeMinPrices={sizeMinPrices}
         onRequestSizeQuote={handleRequestSizeQuote}
         onFilterBySize={handleFilterBySize}
       />

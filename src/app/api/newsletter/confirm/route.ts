@@ -55,7 +55,7 @@ export async function GET(request: Request) {
       return new NextResponse('Invalid signature', { status: 400 });
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://frankhausgeraete.de';
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://careicontainers.com';
     const cleanEmail = email.replace(/\s+/g, '').toLowerCase();
 
     // Atomically mark subscriber as confirmed in DB only once (idempotent across serverless instances).

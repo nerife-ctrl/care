@@ -22,7 +22,7 @@ async function uploadImageFromUrlToCloudinary(imageUrl: string): Promise<string 
 function extractRankMathSEO(
   metaData: any[],
   item: { name?: string; title?: string; description?: string; short_description?: string; price?: string | number },
-  storeName: string = 'FRANK HAUSGERÄTE'
+  storeName: string = 'CAREI CONTAINERS'
 ) {
   if (!Array.isArray(metaData)) {
     return { metaTitle: null, metaDescription: null, metaKeywords: null, gtin: null };
@@ -1080,7 +1080,7 @@ export async function importWooCommerceOrders(
       }
 
       for (const wcOrder of orders) {
-        const customerEmail = wcOrder.billing?.email || `customer-${wcOrder.customer_id || wcOrder.id}@frankhausgeraete.de`;
+        const customerEmail = wcOrder.billing?.email || `customer-${wcOrder.customer_id || wcOrder.id}@careicontainers.com`;
 
         let user = await prisma.user.findUnique({
           where: { email: customerEmail }
@@ -2259,7 +2259,7 @@ export async function importBackupOrders(orders: any[]) {
 
   let count = 0;
   for (const o of orders) {
-    const email = o.billing?.email || `order-${o.id}@frankhausgeraete.de`;
+    const email = o.billing?.email || `order-${o.id}@careicontainers.com`;
     let user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
       user = await prisma.user.create({
@@ -2497,7 +2497,7 @@ export async function finalizeBackupImport() {
 }
 
 /**
- * Import complete Frank Hausgeräte Backup JSON (Products, Reviews, Orders, Pages, Articles, SEO, Shipping)
+ * Import complete CAREI CONTAINERS Backup JSON (Products, Reviews, Orders, Pages, Articles, SEO, Shipping)
  */
 export async function importFrankhFullBackup(jsonContent: string) {
   await requireAdmin();
@@ -2769,7 +2769,7 @@ export async function importFrankhFullBackup(jsonContent: string) {
   // 6. Orders
   if (Array.isArray(data.orders)) {
     for (const o of data.orders) {
-      const email = o.billing?.email || `order-${o.id}@frankhausgeraete.de`;
+      const email = o.billing?.email || `order-${o.id}@careicontainers.com`;
       let user = await prisma.user.findUnique({ where: { email } });
       if (!user) {
         user = await prisma.user.create({

@@ -72,7 +72,7 @@ export async function submitContactMessage(formData: FormData) {
     return { success: true, message: 'Votre demande a bien été envoyée ! Un conseiller CAREI CONTAINERS vous répondra sous 24h.' };
   } catch (error) {
     console.error('Contact submission error:', error);
-    return { error: 'Une erreur est survenue lors de l’envoi. Vous pouvez nous joindre au +33 7 54 01 40 58 ou sur contact@careicontainers.com.' };
+    return { error: 'Une erreur est survenue lors de l’envoi. Vous pouvez nous joindre au +33 7 54 01 40 68 ou sur contact@careicontainers.com.' };
   }
 }
 
@@ -148,11 +148,11 @@ export async function submitNewsletter(formData: FormData) {
         // 3. Envia o e-mail de confirmação / opt-in
         sendEmail({
           to: email,
-          subject: `Bitte bestätigen Sie Ihre Anmeldung zum Newsletter - FRANK HAUSGERÄTE`,
+          subject: `Veuillez confirmer votre inscription à la newsletter - CAREI CONTAINERS`,
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.5; padding: 20px;">
-              <h1 style="font-size: 22px; color: #1a1a1a; margin-top: 0; margin-bottom: 15px;">Bitte bestätigen Sie Ihre Newsletter-Anmeldung</h1>
-              <p style="font-size: 14px; color: #333; margin-bottom: 20px;">Vielen Dank für Ihr Interesse am Newsletter von <strong>FRANK HAUSGERÄTE</strong>! Bitte klicken Sie auf die folgende Schaltfläche, um Ihre Anmeldung zu bestätigen:</p>
+              <h1 style="font-size: 22px; color: #1a1a1a; margin-top: 0; margin-bottom: 15px;">Confirmez votre inscription à la newsletter</h1>
+              <p style="font-size: 14px; color: #333; margin-bottom: 20px;">Merci pour votre intérêt pour la newsletter de <strong>CAREI CONTAINERS</strong> ! Veuillez cliquer sur le bouton ci-dessous pour confirmer votre inscription :</p>
               <p style="text-align: center; margin: 30px 0;">
                 <a href="${confirmUrl}" style="background-color: #dc2626; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Anmeldung bestätigen</a>
               </p>

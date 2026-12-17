@@ -100,7 +100,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   ]);
 
   const baseUrl = SITE_URL;
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'FRANK HAUSGERÄTE';
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'CAREI CONTAINERS';
 
   const articleSchema = {
     '@context': 'https://schema.org',

@@ -72,9 +72,9 @@ async function getTransporter() {
     socketTimeout: 15000,
   });
 
-  const storeName = settings.STORE_NAME || settings.NEXT_PUBLIC_STORE_NAME || process.env.NEXT_PUBLIC_STORE_NAME || "FRANK HAUSGERÄTE";
-  const storeEmail = settings.CONTACT_EMAIL_DISPLAY || settings.FOOTER_SUPPORT_EMAIL || 'kontakt@frankhausgeraete.de';
-  const storeAddress = settings.CONTACT_ADDRESS || settings.FOOTER_ADDRESS_1 || 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland';
+  const storeName = settings.STORE_NAME || settings.NEXT_PUBLIC_STORE_NAME || process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
+  const storeEmail = settings.CONTACT_EMAIL_DISPLAY || settings.FOOTER_SUPPORT_EMAIL || 'contact@careicontainers.com';
+  const storeAddress = settings.CONTACT_ADDRESS || settings.FOOTER_ADDRESS_1 || '20 Rue Lamartine, 06000 Nice, France';
   const logo = settings.HEADER_LOGO_IMAGE || settings.STYLE2_LOGO || '';
 
   // Ensure 'from' is always a valid email address with domain, never bare username like 'resend'
@@ -231,9 +231,9 @@ export async function sendClientOrderConfirmation(order: any, userEmail: string,
   try {
     const { logo, storeName, storeEmail, storeAddress } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE',
-      storeEmail: 'kontakt@frankhausgeraete.de',
-      storeAddress: 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland'
+      storeName: 'CAREI CONTAINERS',
+      storeEmail: 'contact@careicontainers.com',
+      storeAddress: '20 Rue Lamartine, 06000 Nice, France'
     }));
 
     const logoHtml = logo
@@ -503,7 +503,7 @@ export async function sendClientOrderConfirmation(order: any, userEmail: string,
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.5;">
           <strong style="color: #64748b;">${escapeHtml(storeName)}</strong><br/>
           ${escapeHtml(storeAddress)}<br/>
-          E-Mail: ${storeEmail} | <a href="https://frankhausgeraete.de" style="color: #94a3b8; text-decoration: none;">frankhausgeraete.de</a>
+          E-mail : ${storeEmail} | <a href="https://careicontainers.com" style="color: #94a3b8; text-decoration: none;">careicontainers.com</a>
         </div>
       </div>
     `;
@@ -549,7 +549,7 @@ export async function sendAdminOrderNotification(order: any, adminEmail: string,
   try {
     const { logo, storeName } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE'
+      storeName: 'CAREI CONTAINERS'
     }));
 
     const logoHtml = logo
@@ -690,7 +690,7 @@ export async function sendAdminOrderNotification(order: any, adminEmail: string,
         </div>
         
         <div style="text-align: center; margin-top: 35px; margin-bottom: 25px;">
-          <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://frankhausgeraete.de'}/admin/orders/${order.id}" style="background-color: #ea580c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block;">
+          <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://careicontainers.com'}/admin/orders/${order.id}" style="background-color: #ea580c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block;">
             Bestellung im Admin-Bereich ansehen
           </a>
         </div>
@@ -719,9 +719,9 @@ export async function sendOrderStatusUpdate(order: any, userEmail: string, statu
   try {
     const { logo, storeName, storeEmail, storeAddress } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE',
-      storeEmail: 'kontakt@frankhausgeraete.de',
-      storeAddress: 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland'
+      storeName: 'CAREI CONTAINERS',
+      storeEmail: 'contact@careicontainers.com',
+      storeAddress: '20 Rue Lamartine, 06000 Nice, France'
     }));
 
     const logoHtml = logo
@@ -911,9 +911,9 @@ export async function sendAbandonedCartRecoveryEmail(cart: any, userEmail: strin
   try {
     const { logo, storeName, storeEmail, storeAddress } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE',
-      storeEmail: 'kontakt@frankhausgeraete.de',
-      storeAddress: 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland'
+      storeName: 'CAREI CONTAINERS',
+      storeEmail: 'contact@careicontainers.com',
+      storeAddress: '20 Rue Lamartine, 06000 Nice, France'
     }));
 
     const logoHtml = logo
@@ -1039,8 +1039,8 @@ export async function sendReviewRequestEmail(order: any, userEmail: string, user
   try {
     const { logo, storeName, storeAddress } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE',
-      storeAddress: 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland'
+      storeName: 'CAREI CONTAINERS',
+      storeAddress: '20 Rue Lamartine, 06000 Nice, France'
     }));
 
     const logoHtml = logo
@@ -1092,7 +1092,7 @@ export async function sendReviewRequestEmail(order: any, userEmail: string, user
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6; padding: 25px; background: #ffffff;">
         ${logoHtml}
         <h1 style="font-size: 22px; color: #0f172a; margin-top: 0; margin-bottom: 12px;">
-          Wie war Ihre Erfahrung mit FRANK HAUSGERÄTE?
+          Comment s'est passée votre expérience avec CAREI CONTAINERS ?
         </h1>
         <p style="font-size: 14px; color: #475569;">Hallo ${escapeHtml(userName) || 'Sehr geehrte(r) Kunde/Kundin'},</p>
         <p style="font-size: 14px; color: #475569;">
@@ -1146,8 +1146,8 @@ export async function sendLowStockAlertEmail(
   try {
     const { logo, storeName, storeAddress } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE',
-      storeAddress: 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland'
+      storeName: 'CAREI CONTAINERS',
+      storeAddress: '20 Rue Lamartine, 06000 Nice, France'
     }));
 
     const logoHtml = logo
@@ -1204,8 +1204,8 @@ export async function sendAdminNewChatMessageEmail(
   try {
     const { logo, storeName, storeAddress } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE',
-      storeAddress: 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland'
+      storeName: 'CAREI CONTAINERS',
+      storeAddress: '20 Rue Lamartine, 06000 Nice, France'
     }));
 
     const logoHtml = logo
@@ -1267,9 +1267,9 @@ export async function sendNewsletterWelcomeEmail(userEmail: string) {
   try {
     const { logo, storeName, storeEmail, storeAddress } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE',
-      storeEmail: 'kontakt@frankhausgeraete.de',
-      storeAddress: 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland'
+      storeName: 'CAREI CONTAINERS',
+      storeEmail: 'contact@careicontainers.com',
+      storeAddress: '20 Rue Lamartine, 06000 Nice, France'
     }));
 
     const logoHtml = logo
@@ -1304,7 +1304,7 @@ export async function sendNewsletterWelcomeEmail(userEmail: string) {
         </p>
         
         <h3 style="font-size: 15px; font-weight: bold; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #dc2626; padding-bottom: 6px;">
-          Exklusive Vorteile des FRANK HAUSGERÄTE Newsletters:
+          Avantages exclusifs de la newsletter CAREI CONTAINERS :
         </h3>
         <ul style="font-size: 13px; color: #475569; padding-left: 20px; margin-bottom: 25px; line-height: 1.8;">
           <li>✨ Exklusive Rabattaktionen und saisonale Sonderangebote</li>
@@ -1313,14 +1313,14 @@ export async function sendNewsletterWelcomeEmail(userEmail: string) {
         </ul>
         
         <div style="text-align: center; margin: 35px 0;">
-          <a href="https://frankhausgeraete.de/produkt" style="background-color: #dc2626; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
+          <a href="https://careicontainers.com/produkt" style="background-color: #dc2626; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
             Jetzt im Online-Shop stöbern
           </a>
         </div>
         
         <div style="text-align: center; margin-top: 35px; margin-bottom: 25px; font-size: 13px; color: #475569;">
-          <p style="font-weight: bold; color: #dc2626; margin-bottom: 4px;">Das Team von FRANK HAUSGERÄTE</p>
-          <p style="margin-top: 0; font-size: 12px; color: #64748b;">Kontakt: ${storeEmail}</p>
+          <p style="font-weight: bold; color: #dc2626; margin-bottom: 4px;">L'équipe CAREI CONTAINERS</p>
+          <p style="margin-top: 0; font-size: 12px; color: #64748b;">Contact : ${storeEmail}</p>
         </div>
         
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; text-align: center; font-size: 11px; color: #94a3b8;">
@@ -1332,7 +1332,7 @@ export async function sendNewsletterWelcomeEmail(userEmail: string) {
 
     return sendEmail({
       to: userEmail,
-      subject: `Willkommen bei FRANK HAUSGERÄTE! Ihr 10% Willkommensgutschein 🎁`,
+      subject: `Bienvenue chez CAREI CONTAINERS ! Votre bon de bienvenue 10 % 🎁`,
       html
     });
   } catch (e) {
@@ -1375,9 +1375,9 @@ export async function getAdminNotificationEmail(): Promise<string> {
       where: { role: 'ADMIN' },
       select: { email: true }
     });
-    return adminUser?.email || 'kontakt@frankhausgeraete.de';
+    return adminUser?.email || 'contact@careicontainers.com';
   } catch {
-    return 'kontakt@frankhausgeraete.de';
+    return 'contact@careicontainers.com';
   }
 }
 
@@ -1387,8 +1387,8 @@ export async function sendAdminNewsletterNotification(subscriberEmail: string, i
     const adminEmail = await getAdminNotificationEmail();
     const { logo, storeName, storeAddress } = await getTransporter().catch(() => ({
       logo: '',
-      storeName: 'FRANK HAUSGERÄTE',
-      storeAddress: 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland'
+      storeName: 'CAREI CONTAINERS',
+      storeAddress: '20 Rue Lamartine, 06000 Nice, France'
     }));
 
     const logoHtml = logo

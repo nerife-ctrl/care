@@ -44,8 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
     "CAREI CONTAINERS | Conteneurs Maritimes, Bungalows & Remorques en France";
   const description =
     settingsMap["HOME_META_DESCRIPTION"] ||
-    "Vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté / Debon. Stock permanent depuis 2011, livraison avec camion-grue partout en France.";
-  const ogImage = settingsMap["HEADER_LOGO_IMAGE"] || "/images/carei/hero-depot.png";
+    "Vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté, Debon & Böckmann. Stock permanent depuis 2021, livraison avec camion-grue partout en France.";
+  const ogImage = settingsMap["HEADER_LOGO_IMAGE"] || "/images/carei/carei-containers-logo-dark.png";
 
   const baseUrl = SITE_URL;
 
@@ -148,12 +148,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     {
       title: "Nos Gammes",
       links: [
-        { label: "Conteneurs Maritimes", url: "/shop?category=conteneurs-maritimes" },
-        { label: "Conteneurs Isolés", url: "/shop?category=conteneurs-isoles" },
-        { label: "Conteneurs Frigorifiques", url: "/shop?category=conteneurs-frigorifiques" },
-        { label: "Conteneurs Offshores", url: "/shop?category=conteneurs-offshores" },
-        { label: "Bungalows & Modulaires", url: "/shop?category=bungalows" },
-        { label: "Remorques & Vans", url: "/shop?category=remorques" },
+        { label: "Conteneurs Maritimes", url: "/shop?category=conteneur-maritime" },
+        { label: "Conteneurs Isolés", url: "/shop?category=conteneur-isole" },
+        { label: "Conteneurs Frigorifiques", url: "/shop?category=conteneur-refrigere" },
+        { label: "Conteneurs Offshores", url: "/shop?category=conteneur-offshore" },
+        { label: "Bungalows & Modulaires", url: "/shop?category=bungalow" },
+        { label: "Remorques & Vans", url: "/shop?category=remorque-cheval" },
       ],
     },
     {
@@ -195,12 +195,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     announcement:
       settingsMap.HEADER_ANNOUNCEMENT_TEXT ||
       settingsMap.HEADER_ANNOUNCEMENT ||
-      "Stock permanent en France depuis 2011 • Livraison & déchargement camion-grue partout en France • Devis sous 24h",
+      "Stock permanent en France depuis 2021 • Livraison & déchargement camion-grue partout en France • Devis sous 24h",
     logoImage:
       settingsMap.HEADER_LOGO_IMAGE && settingsMap.HEADER_LOGO_IMAGE !== "/logo.png"
         ? settingsMap.HEADER_LOGO_IMAGE
         : "",
-    supportPhone: settingsMap.FOOTER_SUPPORT_PHONE ?? settingsMap.HEADER_SUPPORT_PHONE ?? "+33 7 54 01 40 58",
+    supportPhone: settingsMap.FOOTER_SUPPORT_PHONE ?? settingsMap.HEADER_SUPPORT_PHONE ?? "+33 7 54 01 40 68",
     supportEmail:
       settingsMap.FOOTER_SUPPORT_EMAIL ?? settingsMap.HEADER_SUPPORT_EMAIL ?? "contact@careicontainers.com",
     menuLinks,
@@ -213,7 +213,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     footerBgColor: settingsMap.FOOTER_BG_COLOR || "#0B1120",
     footerTextColor: settingsMap.FOOTER_TEXT_COLOR || "#cbd5e1",
     footerHeadingColor: settingsMap.FOOTER_HEADING_COLOR || "#ffffff",
-    footerAddress1: settingsMap.FOOTER_ADDRESS_1 ?? "25 Rue Lamartine, 30000 Nîmes, France",
+    footerAddress1: settingsMap.FOOTER_ADDRESS_1 ?? "20 Rue Lamartine, 06000 Nice, France",
     footerAddress2: settingsMap.FOOTER_ADDRESS_2 ?? "",
     footerLocationsTitle: settingsMap.FOOTER_LOCATIONS_TITLE || "Siège & Dépôt",
     footerNewsletterTitle: settingsMap.FOOTER_NEWSLETTER_TITLE || "NEWSLETTER & ARRIVAGES",
@@ -231,7 +231,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     footerLogoImage: settingsMap.FOOTER_LOGO_IMAGE || settingsMap.HEADER_LOGO_IMAGE || "",
     footerDescription:
       settingsMap.FOOTER_DESCRIPTION ||
-      "Spécialiste français depuis 2011 de la vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté / Debon.",
+      "Spécialiste français depuis 2021 de la vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté, Debon & Böckmann.",
     footerShowAddress: settingsMap.FOOTER_SHOW_ADDRESS !== "false",
     footerShowEmail: settingsMap.FOOTER_SHOW_EMAIL !== "false",
     footerShowPhone: settingsMap.FOOTER_SHOW_PHONE !== "false",
@@ -261,7 +261,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     mobileAboutTitle: settingsMap.MOBILE_ABOUT_TITLE || "À propos de CAREI CONTAINERS",
     mobileAboutDesc:
       settingsMap.MOBILE_ABOUT_DESC ||
-      "Vente et livraison de conteneurs maritimes, frigorifiques, bungalows modulaires et remorques partout en France depuis 2011.",
+      "Vente et livraison de conteneurs maritimes, frigorifiques, bungalows modulaires et remorques partout en France depuis 2021.",
     mobileMenuLinks: (() => {
       try {
         return settingsMap.MOBILE_MENU_LINKS ? JSON.parse(settingsMap.MOBILE_MENU_LINKS) : menuLinks;
@@ -274,7 +274,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         ? settingsMap.MOBILE_CONTACT_ADDRESS.trim()
         : settingsMap.FOOTER_ADDRESS_1?.trim() ||
           settingsMap.CONTACT_ADDRESS?.trim() ||
-          "25 Rue Lamartine, 30000 Nîmes, France",
+          "20 Rue Lamartine, 06000 Nice, France",
     mobileContactPhone:
       settingsMap.MOBILE_CONTACT_PHONE &&
       !settingsMap.MOBILE_CONTACT_PHONE.includes("123 456") &&
@@ -283,7 +283,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         : settingsMap.FOOTER_SUPPORT_PHONE?.trim() ||
           settingsMap.HEADER_SUPPORT_PHONE?.trim() ||
           settingsMap.CONTACT_PHONE?.trim() ||
-          "+33 7 54 01 40 58",
+          "+33 7 54 01 40 68",
     mobileContactEmail:
       settingsMap.MOBILE_CONTACT_EMAIL && !settingsMap.MOBILE_CONTACT_EMAIL.includes("example.com")
         ? settingsMap.MOBILE_CONTACT_EMAIL.trim()
@@ -346,20 +346,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               image: settingsMap.HEADER_LOGO_IMAGE || "/images/carei/hero-depot.png",
               url: SITE_URL,
               telephone:
-                settingsMap.FOOTER_SUPPORT_PHONE ?? settingsMap.HEADER_SUPPORT_PHONE ?? "+33 7 54 01 40 58",
+                settingsMap.FOOTER_SUPPORT_PHONE ?? settingsMap.HEADER_SUPPORT_PHONE ?? "+33 7 54 01 40 68",
               email:
                 settingsMap.FOOTER_SUPPORT_EMAIL ??
                 settingsMap.HEADER_SUPPORT_EMAIL ??
                 "contact@careicontainers.com",
               address: {
                 "@type": "PostalAddress",
-                streetAddress: settingsMap.FOOTER_ADDRESS_1 || "25 Rue Lamartine",
-                postalCode: "30000",
-                addressLocality: "Nîmes",
+                streetAddress: settingsMap.FOOTER_ADDRESS_1 || "20 Rue Lamartine",
+                postalCode: "06000",
+                addressLocality: "Nice",
                 addressCountry: settingsMap.STORE_COUNTRY || "FR",
               },
               description:
-                "Vente et livraison de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques en France depuis 2011.",
+                "Vente et livraison de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques en France depuis 2021. SIRET 85069669100029.",
             }),
           }}
         />

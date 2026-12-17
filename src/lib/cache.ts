@@ -685,7 +685,6 @@ export const getCachedCareiHomepageData = unstable_cache(
           },
         },
         orderBy: { createdAt: 'desc' },
-        take: 48,
       }),
       prisma.category.findMany({
         select: {

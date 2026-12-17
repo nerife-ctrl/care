@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useCartStore } from '@/store/cartStore';
+import CareiLogo from '@/components/brand/CareiLogo';
 
 type MobileSidebarProps = {
   isOpen: boolean;
@@ -21,13 +22,13 @@ type MobileSidebarProps = {
 };
 
 const defaultCategories = [
-  { name: 'Pellets & Lenha', slug: 'combustiveis', icon: '🪵' },
-  { name: 'Salamandras', slug: 'salamandras', icon: '🔥' },
-  { name: 'Recuperadores de Calor', slug: 'recuperadores-de-calor', icon: '🏠' },
-  { name: 'Fogões a Lenha', slug: 'fogoes-a-lenha', icon: '🍳' },
-  { name: 'Climatização & AC', slug: 'climatizacao', icon: '❄️' },
-  { name: 'Termoacumuladores', slug: 'termoacumuladores', icon: '💧' },
-  { name: 'Fornos a Lenha', slug: 'fornos-a-lenha', icon: '🍕' },
+  { name: 'Conteneurs Maritimes', slug: 'conteneur-maritime', icon: '📦' },
+  { name: 'Conteneurs Isolés', slug: 'conteneur-isole', icon: '🧱' },
+  { name: 'Conteneurs Frigorifiques', slug: 'conteneur-refrigere', icon: '❄️' },
+  { name: 'Conteneurs Offshores', slug: 'conteneur-offshore', icon: '⚓' },
+  { name: 'Bungalows & Modulaires', slug: 'bungalow', icon: '🏠' },
+  { name: 'Remorques & Vans', slug: 'remorque-cheval', icon: '🐴' },
+  { name: 'Accessoires & Cadenas', slug: 'accessoires', icon: '🔒' },
 ];
 
 export default function MobileSidebar({
@@ -103,21 +104,7 @@ export default function MobileSidebar({
         {/* Top Header: Logo + Close Button */}
         <div className="p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50/70">
           <Link href="/" onClick={onClose} className="block">
-            {logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg' ? (
-              <Image
-                src={logoImage}
-                alt="Carei Containers"
-                width={190}
-                height={60}
-                className="object-contain"
-                style={{ width: 'auto', height: `${logoHeight}px` }}
-              />
-            ) : (
-              <div className="flex items-center gap-2.5">
-                <Image src="/images/carei/cat-maritime.png" alt="CAREI CONTAINERS" width={40} height={40} className="h-9 w-9 rounded-lg object-cover shrink-0" />
-                <span className="font-bold text-sm tracking-tight text-slate-900">CAREI CONTAINERS</span>
-              </div>
-            )}
+            <CareiLogo variant="dark" logoImage={logoImage} compact />
           </Link>
 
           <button
@@ -157,7 +144,7 @@ export default function MobileSidebar({
               <svg className="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
-              <span>Carrinho</span>
+              <span>Panier</span>
             </span>
             {mounted && cartStore.getTotalItems() > 0 && (
               <span className="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">
@@ -177,7 +164,7 @@ export default function MobileSidebar({
                 onClick={onClose}
                 className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-800 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors"
               >
-                <span>Início</span>
+                <span>Accueil</span>
                 <span className="text-stone-400 text-xs">&rarr;</span>
               </Link>
             </li>
@@ -191,7 +178,7 @@ export default function MobileSidebar({
               >
                 <span className="flex items-center gap-2">
                   <span>📂</span>
-                  <span>Categorias de Produtos</span>
+                  <span>Nos Gammes</span>
                 </span>
                 <svg className={`w-4 h-4 text-stone-500 transition-transform duration-200 ${isCategoriesOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
@@ -240,7 +227,7 @@ export default function MobileSidebar({
         {/* Contact & Support Details at the bottom - ONLY DISPLAY WHAT IS DEFINED */}
         {hasAnyContact && (
           <div className="p-4 bg-stone-50 border-t border-stone-200 mt-auto text-xs space-y-2.5">
-            <p className="font-bold text-stone-900 uppercase tracking-wider text-[11px]">Apoio ao Cliente</p>
+            <p className="font-bold text-stone-900 uppercase tracking-wider text-[11px]">Service Client</p>
 
             {hasPhone && (
               <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className="flex items-center gap-2 text-stone-600 hover:text-red-600 transition">

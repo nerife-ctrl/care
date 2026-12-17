@@ -329,7 +329,7 @@ export async function processCheckout(
     const allSettings = await prisma.setting.findMany();
     const settingsMap = allSettings.reduce((acc, s) => ({ ...acc, [s.key]: s.value }), {} as Record<string, string>);
     const storeCurrencyCode = settingsMap.currency || 'EUR';
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://frankhausgeraete.de';
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://careicontainers.com';
 
     const paypalMode = settingsMap.PAYPAL_MODE === 'DIRECT_LINK' ? 'DIRECT_LINK' : 'API';
     const isPayPalConfigured =

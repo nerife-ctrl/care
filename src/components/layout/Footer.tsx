@@ -40,18 +40,18 @@ type FooterProps = {
 };
 
 export default function Footer({
-  supportPhone = '+33 7 54 01 40 58',
+  supportPhone = '+33 7 54 01 40 68',
   supportEmail = 'contact@careicontainers.com',
   footerBgColor = '#0B1120',
   footerTextColor = '#cbd5e1',
   footerHeadingColor = '#ffffff',
-  footerAddress1 = '25 Rue Lamartine, 30000 Nîmes, France',
+  footerAddress1 = '20 Rue Lamartine, 06000 Nice, France',
   footerNewsletterTitle = 'NEWSLETTER & ARRIVAGES',
   footerNewsletterText = 'Recevez nos arrivages de conteneurs, bungalows et remorques en stock.',
   footerNewsletterPlaceholder = 'Votre adresse e-mail',
   footerCopyright = '© 2026 CAREI CONTAINERS. Tous droits réservés.',
   footerLogoImage = '',
-  footerDescription = 'Spécialiste français depuis 2011 de la vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté / Debon.',
+  footerDescription = 'Spécialiste français depuis 2021 de la vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté, Debon & Böckmann.',
   footerShowAddress = true,
   footerShowEmail = true,
   footerShowPhone = true,
@@ -63,7 +63,7 @@ export default function Footer({
     setOpenSection((prev) => (prev === id ? null : id));
   };
 
-  const phoneDisplay = supportPhone || '+33 7 54 01 40 58';
+  const phoneDisplay = supportPhone || '+33 7 54 01 40 68';
   const emailDisplay = supportEmail || 'contact@careicontainers.com';
 
   return (
@@ -73,7 +73,7 @@ export default function Footer({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-12">
-          {/* Column 1: Brand & Nîmes Coordinates */}
+          {/* Column 1: Brand & Nice Coordinates */}
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-block">
               <CareiLogo variant="light" logoImage={footerLogoImage} />
@@ -81,6 +81,9 @@ export default function Footer({
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
               {footerDescription}
+            </p>
+            <p className="text-[11px] font-bold tracking-wider uppercase text-slate-400 tabular-nums">
+              SIRET : 850 696 691 00029
             </p>
 
             <div className="space-y-2 text-xs sm:text-sm pt-2">
@@ -161,32 +164,32 @@ export default function Footer({
             </h4>
             <ul className={`space-y-2.5 text-xs sm:text-sm text-slate-400 ${openSection === 'gammes' ? 'block pb-3' : 'hidden md:block'}`}>
               <li>
-                <Link href="/shop?category=conteneurs-maritimes" className="hover:text-white transition">
+                <Link href="/shop?category=conteneur-maritime" className="hover:text-white transition">
                   Conteneurs Maritimes
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=conteneurs-isoles" className="hover:text-white transition">
+                <Link href="/shop?category=conteneur-isole" className="hover:text-white transition">
                   Conteneurs Isolés
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=conteneurs-frigorifiques" className="hover:text-white transition">
+                <Link href="/shop?category=conteneur-refrigere" className="hover:text-white transition">
                   Conteneurs Frigorifiques
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=conteneurs-offshores" className="hover:text-white transition">
+                <Link href="/shop?category=conteneur-offshore" className="hover:text-white transition">
                   Conteneurs Offshores
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=bungalows" className="hover:text-white transition">
+                <Link href="/shop?category=bungalow" className="hover:text-white transition">
                   Bungalows &amp; Modulaires
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=remorques" className="hover:text-white transition">
+                <Link href="/shop?category=remorque-cheval" className="hover:text-white transition">
                   Remorques &amp; Vans
                 </Link>
               </li>
@@ -238,6 +241,16 @@ export default function Footer({
                 </Link>
               </li>
               <li>
+                <Link href="/a-propos" className="hover:text-white transition">
+                  À propos
+                </Link>
+              </li>
+              <li>
+                <Link href="/financement" className="hover:text-white transition">
+                  Financement
+                </Link>
+              </li>
+              <li>
                 <Link href="/faq" className="hover:text-white transition">
                   Questions fréquentes
                 </Link>
@@ -266,22 +279,22 @@ export default function Footer({
             </div>
 
             <div className="pt-2 border-t border-slate-800/80 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400">
-              <Link href="/allgemeine-geschaeftsbedingungen-agb" className="hover:text-white transition">
+              <Link href="/conditions-generales-dachat" className="hover:text-white transition">
                 CGV
               </Link>
-              <Link href="/versandpolitik" className="hover:text-white transition">
+              <Link href="/politique-dexpedition" className="hover:text-white transition">
                 Politique d&apos;expédition
               </Link>
-              <Link href="/rueckgabe-und-rueckerstattung" className="hover:text-white transition">
+              <Link href="/politique-de-remboursement" className="hover:text-white transition">
                 Remboursement
               </Link>
               <Link href="/garantie" className="hover:text-white transition">
                 Garanties
               </Link>
-              <Link href="/zahlungsart" className="hover:text-white transition">
-                Financement
+              <Link href="/mentions-legales" className="hover:text-white transition">
+                Mentions légales
               </Link>
-              <Link href="/cookie-richtlinie" className="hover:text-white transition">
+              <Link href="/politique-de-cookies" className="hover:text-white transition">
                 Cookies
               </Link>
             </div>

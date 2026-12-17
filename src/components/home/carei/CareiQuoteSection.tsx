@@ -90,7 +90,7 @@ export default function CareiQuoteSection({
               </h2>
               <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed">
                 Indiquez le modèle souhaité et votre commune de livraison : notre équipe basée à
-                Nîmes vous adresse un devis complet incluant le transport par camion-grue.
+                Nice vous adresse un devis complet incluant le transport par camion-grue.
               </p>
             </div>
 
@@ -112,7 +112,7 @@ export default function CareiQuoteSection({
 
             <div className="flex flex-col sm:flex-row lg:flex-col gap-3 pt-2 text-sm">
               <a
-                href="tel:+33754014058"
+                href="tel:+33754014068"
                 className="inline-flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3 hover:border-orange-500/60 transition"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EA580C] text-white shrink-0">
@@ -127,7 +127,7 @@ export default function CareiQuoteSection({
                 </span>
                 <div>
                   <span className="text-[11px] text-slate-400 block">Ligne directe conseiller</span>
-                  <span className="font-bold text-white">+33 7 54 01 40 58</span>
+                  <span className="font-bold text-white">+33 7 54 01 40 68</span>
                 </div>
               </a>
 
@@ -222,7 +222,7 @@ export default function CareiQuoteSection({
                     type="text"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
-                    placeholder="30000 Nîmes"
+                    placeholder="06000 Nice"
                     className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
                   />
                 </div>

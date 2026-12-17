@@ -8,16 +8,19 @@ import {
 } from '@/lib/careiCatalog';
 
 interface CareiSizeComparatorProps {
+  sizeMinPrices?: Partial<Record<CareiSizeSpec['id'], number>>;
   onRequestSizeQuote: (spec: CareiSizeSpec) => void;
   onFilterBySize: (keyword: string) => void;
 }
 
 export default function CareiSizeComparator({
+  sizeMinPrices = {},
   onRequestSizeQuote,
   onFilterBySize,
 }: CareiSizeComparatorProps) {
   const [activeId, setActiveId] = useState<CareiSizeSpec['id']>('20ft');
   const active = CAREI_SIZE_SPECS.find((s) => s.id === activeId) || CAREI_SIZE_SPECS[2];
+  const activePrice = sizeMinPrices[active.id] ?? active.startingPrice;
 
   return (
     <section id="tailles" className="py-16 sm:py-20 bg-white scroll-mt-24">
@@ -41,6 +44,7 @@ export default function CareiSizeComparator({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
           {CAREI_SIZE_SPECS.map((spec) => {
             const isSelected = spec.id === active.id;
+            const tabPrice = sizeMinPrices[spec.id] ?? spec.startingPrice;
             return (
               <button
                 key={spec.id}
@@ -59,7 +63,7 @@ export default function CareiSizeComparator({
                       isSelected ? 'text-[#FB923C]' : 'text-[#EA580C]'
                     }`}
                   >
-                    Dès {formatEuro(spec.startingPrice)}
+                    Dès {formatEuro(tabPrice)}
                   </span>
                 </div>
                 <p className={`text-xs mt-1 ${isSelected ? 'text-slate-300' : 'text-slate-600'}`}>
@@ -140,7 +144,7 @@ export default function CareiSizeComparator({
               <div className="text-left sm:text-right">
                 <span className="text-xs font-semibold text-slate-500 block">À partir de</span>
                 <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#EA580C] tabular-nums">
-                  {formatEuro(active.startingPrice)}
+                  {formatEuro(activePrice)}
                 </span>
               </div>
             </div>

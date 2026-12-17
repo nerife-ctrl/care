@@ -23,51 +23,25 @@ import {
 import {
   CAREI_CATEGORIES,
   CAREI_FALLBACK_REVIEWS,
-  CAREI_SHOWCASE_LISTINGS,
+  classifyProductUniverse,
+  extractProductMetadata,
   getCategoryFallbackImage,
-  mapCategorySlugFromName,
   type CareiCatalogItem,
   type CareiCategorySlug,
-  type CareiCondition,
   type CareiReviewItem,
+  type CareiSizeSpec,
 } from '@/lib/careiCatalog';
 
 export const revalidate = 1800;
 
-function inferCondition(title: string, attributes: any): CareiCondition {
-  const attrStr = attributes ? JSON.stringify(attributes).toLowerCase() : '';
-  const combined = `${title.toLowerCase()} ${attrStr}`;
-  if (combined.includes('one trip') || combined.includes('1er voyage') || combined.includes('comme neuf')) {
-    return '1er Voyage';
-  }
-  if (combined.includes('occasion')) {
-    return 'Occasion';
-  }
-  return 'Neuf';
-}
-
-function inferYear(title: string, attributes: any, createdAt: Date): number {
-  const attrYear =
-    attributes && typeof attributes === 'object'
-      ? Number(attributes.year || attributes.annee || attributes['Année'])
-      : NaN;
-  if (!Number.isNaN(attrYear) && attrYear >= 2005 && attrYear <= 2030) {
-    return attrYear;
-  }
-  const match = title.match(/\b(201\d|202\d)\b/);
-  if (match) return Number(match[1]);
-  return new Date(createdAt).getFullYear();
-}
-
-function inferSizeLabel(title: string, categorySlug: CareiCategorySlug): string {
-  const lower = title.toLowerCase();
-  if (lower.includes('40') && (lower.includes('hc') || lower.includes('high cube'))) return '40 pieds HC';
-  if (lower.includes('40')) return '40 pieds';
-  if (lower.includes('20')) return '20 pieds';
-  if (lower.includes('10')) return '10 pieds';
-  if (lower.includes('8')) return '8 pieds';
-  return categorySlug === 'remorques' ? 'Modèle Pro' : 'Format Standard';
-}
+const BALANCED_UNIVERSE_ORDER: CareiCategorySlug[] = [
+  'conteneurs-maritimes',
+  'remorques',
+  'bungalows',
+  'conteneurs-frigorifiques',
+  'conteneurs-isoles',
+  'conteneurs-offshores',
+];
 
 export default async function Home() {
   const [settings, careiData] = await Promise.all([
@@ -190,61 +164,99 @@ export default async function Home() {
     );
   }
 
-  // Hydrate CAREI CONTAINERS landing page from live DB when populated, else showcase catalog
+  // Transform 100% of real imported DB products for CAREI CONTAINERS landing page
   const liveProducts = careiData.products || [];
-  const catalogItems: CareiCatalogItem[] =
-    liveProducts.length > 0
-      ? liveProducts.map((p) => {
-          const primaryCat = p.categories[0];
-          const categorySlug = mapCategorySlugFromName(
-            `${primaryCat?.slug || ''} ${primaryCat?.name || ''} ${p.title}`
-          );
-          const categoryMeta = CAREI_CATEGORIES.find((c) => c.slug === categorySlug);
-          const condition = inferCondition(p.title, p.attributes);
-          const year = inferYear(p.title, p.attributes, p.createdAt);
-          const sizeLabel = inferSizeLabel(p.title, categorySlug);
+  const rawItems: CareiCatalogItem[] = liveProducts.map((p) => {
+    const catSlugs = p.categories.map((c) => c.slug || '').filter(Boolean);
+    const catNames = p.categories.map((c) => c.name).filter(Boolean);
+    const categorySlug = classifyProductUniverse(catSlugs, catNames, p.title);
+    const categoryMeta = CAREI_CATEGORIES.find((c) => c.slug === categorySlug);
+    const meta = extractProductMetadata(p.title, catNames, p.attributes, p.brand?.name);
 
-          return {
-            id: p.id,
-            slug: p.slug,
-            title: p.title,
-            categorySlug,
-            categoryName: primaryCat?.name || categoryMeta?.name || 'Conteneurs',
-            price: p.price,
-            compareAtPrice: p.compareAtPrice,
-            condition,
-            year,
-            sizeLabel,
-            dimensions: sizeLabel === '40 pieds HC' ? '12,19 × 2,44 × 2,89 m' : '6,06 × 2,44 × 2,59 m',
-            specs: [sizeLabel, condition, p.brand?.name || `${year}`],
-            image: p.images?.[0] || getCategoryFallbackImage(categorySlug),
-            description: `${p.title} disponible dans notre parc. Contrôle complet avant départ et livraison sur demande.`,
-            inStock: true,
-            isLiveProduct: true,
-            brand: p.brand?.name || undefined,
-          };
-        })
-      : CAREI_SHOWCASE_LISTINGS;
+    return {
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      categorySlug,
+      categoryName: categoryMeta?.name || (categorySlug === 'accessoires' ? 'Accessoires & Sécurité' : 'Conteneurs'),
+      price: p.price,
+      compareAtPrice: p.compareAtPrice,
+      condition: meta.condition,
+      year: meta.year,
+      sizeLabel: meta.sizeLabel,
+      dimensions: meta.dimensions,
+      specs: meta.specs,
+      image: p.images?.[0] || getCategoryFallbackImage(categorySlug),
+      description: `${p.title} disponible dans notre parc CAREI CONTAINERS.`,
+      inStock: true,
+      isLiveProduct: true,
+      brand: meta.brand,
+    };
+  });
 
-  const categoryCounts: Partial<Record<CareiCategorySlug, number>> = {};
-  if (careiData.categories && careiData.categories.length > 0 && liveProducts.length > 0) {
-    for (const cat of careiData.categories) {
-      const mapped = mapCategorySlugFromName(`${cat.slug || ''} ${cat.name}`);
-      categoryCounts[mapped] = (categoryCounts[mapped] || 0) + (cat._count?.products || 0);
+  // Sort within each universe: priced items first, then "Sur devis" (0 €)
+  const buckets = new Map<CareiCategorySlug, CareiCatalogItem[]>();
+  for (const item of rawItems) {
+    if (!buckets.has(item.categorySlug)) buckets.set(item.categorySlug, []);
+    buckets.get(item.categorySlug)!.push(item);
+  }
+  for (const list of buckets.values()) {
+    list.sort((a, b) => {
+      const aPriced = a.price > 0 ? 0 : 1;
+      const bPriced = b.price > 0 ? 0 : 1;
+      if (aPriced !== bPriced) return aPriced - bPriced;
+      return 0;
+    });
+  }
+
+  // Interleave items across the 6 flagship universes so the default view showcases every category
+  const catalogItems: CareiCatalogItem[] = [];
+  const cursors = new Map<CareiCategorySlug, number>();
+  let added = true;
+  while (added) {
+    added = false;
+    for (const slug of BALANCED_UNIVERSE_ORDER) {
+      const list = buckets.get(slug) || [];
+      const idx = cursors.get(slug) || 0;
+      if (idx < list.length) {
+        catalogItems.push(list[idx]);
+        cursors.set(slug, idx + 1);
+        added = true;
+      }
     }
-  } else {
-    for (const cat of CAREI_CATEGORIES) {
-      categoryCounts[cat.slug] = cat.fallbackCount;
+  }
+  for (const item of buckets.get('accessoires') || []) {
+    catalogItems.push(item);
+  }
+
+  // Compute exact live counts & starting prices per universe + per size
+  const categoryCounts: Partial<Record<CareiCategorySlug, number>> = {};
+  const categoryMinPrices: Partial<Record<CareiCategorySlug, number>> = {};
+  const sizeMinPrices: Partial<Record<CareiSizeSpec['id'], number>> = {};
+
+  for (const item of catalogItems) {
+    categoryCounts[item.categorySlug] = (categoryCounts[item.categorySlug] || 0) + 1;
+    if (item.price > 0) {
+      const prevMin = categoryMinPrices[item.categorySlug];
+      if (prevMin === undefined || item.price < prevMin) {
+        categoryMinPrices[item.categorySlug] = item.price;
+      }
+
+      if (item.categorySlug !== 'remorques' && item.categorySlug !== 'accessoires') {
+        const sizeText = `${item.sizeLabel} ${item.title}`.toLowerCase();
+        const updateSizeMin = (key: CareiSizeSpec['id']) => {
+          const cur = sizeMinPrices[key];
+          if (cur === undefined || item.price < cur) sizeMinPrices[key] = item.price;
+        };
+        if (/\b8\s*(pieds?|ft)\b/.test(sizeText)) updateSizeMin('8ft');
+        if (/\b10\s*(pieds?|ft)\b/.test(sizeText)) updateSizeMin('10ft');
+        if (/\b20\s*(pieds?|ft)\b/.test(sizeText)) updateSizeMin('20ft');
+        if (/\b40\s*(pieds?|ft)\b/.test(sizeText)) updateSizeMin('40hc');
+      }
     }
   }
 
-  const totalUnitsCount =
-    liveProducts.length > 0
-      ? Math.max(
-          liveProducts.length,
-          Object.values(categoryCounts).reduce((acc, n) => acc + (n || 0), 0)
-        )
-      : CAREI_CATEGORIES.reduce((acc, c) => acc + c.fallbackCount, 0);
+  const totalUnitsCount = catalogItems.length;
 
   const reviews: CareiReviewItem[] =
     careiData.reviews && careiData.reviews.length > 0
@@ -262,6 +274,8 @@ export default async function Home() {
     <CareiLandingClient
       catalogItems={catalogItems}
       categoryCounts={categoryCounts}
+      categoryMinPrices={categoryMinPrices}
+      sizeMinPrices={sizeMinPrices}
       reviews={reviews}
       totalUnitsCount={totalUnitsCount}
     />

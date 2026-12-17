@@ -96,7 +96,7 @@ async function createChatMessage(sessionId: string, sender: ChatSender, content:
     try {
       const { sendAdminNewChatMessageEmail, getAdminNotificationEmail } = await import('@/lib/mailer');
       const adminEmail = await getAdminNotificationEmail();
-      const storeUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://frankhausgeraete.de';
+      const storeUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://careicontainers.com';
 
       sendAdminNewChatMessageEmail(
         updatedSession.guestName || 'Visitante',

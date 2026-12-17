@@ -210,7 +210,7 @@ export default function ProductGridCard({
                 </React.Fragment>
               ))
             ) : (
-              <span>Frank Hausgeräte</span>
+              <span>CAREI CONTAINERS</span>
             )}
           </div>
           <h3 className="text-sm font-semibold text-gray-800 leading-snug line-clamp-2 mb-2 transition" title={product.title}>

@@ -27,10 +27,10 @@ const formatPaymentMethod = (method: string) => {
 };
 
 export async function generateInvoicePDF(order: any): Promise<Buffer> {
-  let storeName = 'FRANK HAUSGERÄTE';
-  let companyName = 'Frank Hausgeräte e. K.';
-  let companyAddress = 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland';
-  let companyEmail = 'kontakt@frankhausgeraete.de';
+  let storeName = 'CAREI CONTAINERS';
+  let companyName = 'CAREI CONTAINERS';
+  let companyAddress = '20 Rue Lamartine, 06000 Nice, France';
+  let companyEmail = 'contact@careicontainers.com';
 
   const [logoBuffer, settingsDb] = await Promise.all([
     resolveStoreLogoForPdf(),
@@ -207,7 +207,7 @@ function generateHeader(
 
   doc.text(`E-Mail: ${companyEmail}`, 260, rightY, { width: 290, align: 'right' });
   rightY += 12;
-  doc.text('www.frankhausgeraete.de', 260, rightY, { width: 290, align: 'right' });
+  doc.text('www.careicontainers.com', 260, rightY, { width: 290, align: 'right' });
 
   // Below logo on the LEFT: RECHNUNG heading
   doc

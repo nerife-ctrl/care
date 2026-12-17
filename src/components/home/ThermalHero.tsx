@@ -93,7 +93,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
   const description = config?.description ?? 'Entdecken Sie energieeffiziente Marken-Hausgeräte von Miele, Bosch, Siemens & Liebherr. Schnelle Speditionslieferung, 30 Tage Rückgaberecht und 2 Jahre Herstellergarantie.';
   const cta1Text = config?.cta1Text ?? 'Jetzt Angebote entdecken';
   const cta1Link = config?.cta1Link ?? '/shop';
-  const cta2Text = (config?.cta2Text && config.cta2Text !== 'Showroom Oberreichenbach') ? config.cta2Text : '';
+  const cta2Text = (config?.cta2Text && config.cta2Text !== 'Showroom Nice') ? config.cta2Text : '';
   const cta2Link = config?.cta2Link ?? '/contact';
 
   // Trust Badges
@@ -235,7 +235,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
         {bgImageUrl && (
           <Image
             src={bgImageUrl}
-            alt="Frank Hausgeräte - Premium Haushaltsgeräte"
+            alt="CAREI CONTAINERS - Conteneurs Maritimes, Frigorifiques & Modulaires"
             fill
             priority
             fetchPriority="high"

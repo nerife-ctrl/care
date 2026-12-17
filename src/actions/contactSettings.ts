@@ -9,15 +9,15 @@ export async function getContactSettings() {
   const settingsMap = await getCachedSettings();
 
   return {
-    title: settingsMap.CONTACT_TITLE !== undefined ? settingsMap.CONTACT_TITLE : 'Verarbeitung personenbezogener Daten',
+    title: settingsMap.CONTACT_TITLE !== undefined ? settingsMap.CONTACT_TITLE : 'Protection des données personnelles (RGPD)',
     slug: settingsMap.CONTACT_SLUG !== undefined ? settingsMap.CONTACT_SLUG : 'contact',
-    text: settingsMap.CONTACT_TEXT !== undefined ? settingsMap.CONTACT_TEXT : `FRANK HAUSGERÄTE verpflichtet sich, die Vertraulichkeit der über diese Website erhobenen personenbezogenen Daten zu wahren.\n\nOhne ausdrückliche Zustimmung des Nutzers werden keine personenbezogenen Daten erhoben.\n\nGemäß der Verordnung (EU) 2016/679 (Datenschutz-Grundverordnung – DSGVO) haben Nutzer folgende Rechte:\n- Recht auf Auskunft\n- Recht auf Berichtigung\n- Recht auf Löschung\n- Recht auf Einschränkung der Verarbeitung\n- Recht auf Widerspruch\n\nBei Fragen zum Schutz personenbezogener Daten oder zur Ausübung dieser Rechte wenden Sie sich bitte an: kontakt@frankhausgeraete.de`,
-    address: settingsMap.CONTACT_ADDRESS !== undefined ? settingsMap.CONTACT_ADDRESS : 'Wildbader Straße 51, 75394 Oberreichenbach, Deutschland',
-    phone: settingsMap.CONTACT_PHONE !== undefined ? settingsMap.CONTACT_PHONE : '+49 (0) 7053 9680',
-    emailDisplay: settingsMap.CONTACT_EMAIL_DISPLAY !== undefined ? settingsMap.CONTACT_EMAIL_DISPLAY : 'kontakt@frankhausgeraete.de',
-    formRecipient: settingsMap.CONTACT_FORM_RECIPIENT || 'kontakt@frankhausgeraete.de',
+    text: settingsMap.CONTACT_TEXT !== undefined ? settingsMap.CONTACT_TEXT : `CAREI CONTAINERS (SIRET 85069669100029) s'engage à préserver la confidentialité des données personnelles collectées via ce site.\n\nAucune donnée personnelle n'est collectée sans votre consentement explicite.\n\nConformément au Règlement (UE) 2016/679 (RGPD), vous disposez des droits suivants :\n- Droit d'accès\n- Droit de rectification\n- Droit à l'effacement\n- Droit à la limitation du traitement\n- Droit d'opposition\n\nPour toute question ou demande relative à vos données personnelles, contactez-nous à : contact@careicontainers.com`,
+    address: settingsMap.CONTACT_ADDRESS !== undefined ? settingsMap.CONTACT_ADDRESS : '20 Rue Lamartine, 06000 Nice, France',
+    phone: settingsMap.CONTACT_PHONE !== undefined ? settingsMap.CONTACT_PHONE : '+33 7 54 01 40 68',
+    emailDisplay: settingsMap.CONTACT_EMAIL_DISPLAY !== undefined ? settingsMap.CONTACT_EMAIL_DISPLAY : 'contact@careicontainers.com',
+    formRecipient: settingsMap.CONTACT_FORM_RECIPIENT || 'contact@careicontainers.com',
     bottomText: settingsMap.CONTACT_BOTTOM_TEXT !== undefined ? settingsMap.CONTACT_BOTTOM_TEXT : '',
-    phonePlaceholder: settingsMap.CONTACT_PHONE_PLACEHOLDER !== undefined ? settingsMap.CONTACT_PHONE_PLACEHOLDER : '+49 151 .....'
+    phonePlaceholder: settingsMap.CONTACT_PHONE_PLACEHOLDER !== undefined ? settingsMap.CONTACT_PHONE_PLACEHOLDER : '+33 6 .....'
   };
 }
 

@@ -12,7 +12,7 @@ interface CareiTrailerSpotlightProps {
 
 const HIGHLIGHTS = [
   {
-    title: 'Suspension Pullman 2',
+    title: 'Suspensions Pullman 2 & WCF',
     desc: 'Tenue de route irréprochable, absorption des chocs et confort optimal même sur longue distance.',
   },
   {
@@ -29,7 +29,9 @@ export default function CareiTrailerSpotlight({
   trailers,
   onRequestQuote,
 }: CareiTrailerSpotlightProps) {
-  const featuredTrailers = trailers.slice(0, 3);
+  // Prefer priced trailers first so cards always display clear pricing & real images
+  const pricedTrailers = trailers.filter((t) => t.price > 0);
+  const featuredTrailers = (pricedTrailers.length >= 3 ? pricedTrailers : trailers).slice(0, 3);
 
   return (
     <section
@@ -43,7 +45,7 @@ export default function CareiTrailerSpotlight({
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
               <Image
                 src="/images/carei/cat-remorque.png"
-                alt="Vans chevaux et remorques fourgons Cheval Liberté et Debon"
+                alt="Vans chevaux et remorques fourgons Cheval Liberté, Debon et Böckmann"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
@@ -55,11 +57,11 @@ export default function CareiTrailerSpotlight({
                     Pôle Transport &amp; Équestre
                   </span>
                   <p className="font-display text-lg font-extrabold text-white">
-                    Cheval Liberté &amp; Debon
+                    Cheval Liberté, Debon &amp; Böckmann
                   </p>
                 </div>
                 <span className="rounded-full bg-[#EA580C] px-3.5 py-1.5 text-xs font-bold text-white tabular-nums">
-                  14 modèles en parc
+                  {trailers.length} modèles en parc
                 </span>
               </div>
             </div>
@@ -75,8 +77,8 @@ export default function CareiTrailerSpotlight({
             </h2>
             <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed">
               En complément de nos conteneurs maritimes, CAREI propose une sélection dédiée de
-              remorques fourgons aérodynamiques, bennes hydrauliques Debon et vans Cheval Liberté
-              neufs et d&apos;occasion révisés.
+              remorques fourgons aérodynamiques, bennes hydrauliques Debon et vans Cheval Liberté &amp;
+              Böckmann neufs et d&apos;occasion révisés.
             </p>
 
             <div className="mt-6 space-y-4">
@@ -100,40 +102,75 @@ export default function CareiTrailerSpotlight({
           </div>
         </div>
 
-        {/* 3 Compact Trailer Cards */}
+        {/* 3 Real Flagship Trailer Cards */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
           {featuredTrailers.map((trailer) => (
             <div
               key={trailer.id}
-              className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 flex flex-col justify-between hover:border-slate-700 transition"
+              className="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden flex flex-col justify-between hover:border-slate-700 transition"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="rounded-full bg-orange-950/80 border border-orange-700/60 px-2.5 py-0.5 font-bold text-orange-300">
+                <Link href={`/produkt/${trailer.slug}`} className="relative aspect-[16/10] w-full block bg-slate-800 overflow-hidden">
+                  <Image
+                    src={trailer.image}
+                    alt={trailer.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 rounded-full bg-slate-950/85 backdrop-blur-xs border border-orange-700/60 px-2.5 py-0.5 text-[11px] font-bold text-orange-300">
                     {trailer.condition}
                   </span>
-                  <span className="text-slate-400 font-semibold tabular-nums">{trailer.year}</span>
+                  {trailer.year ? (
+                    <span className="absolute top-3 right-3 rounded-full bg-white/90 text-slate-950 px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums">
+                      {trailer.year}
+                    </span>
+                  ) : null}
+                </Link>
+
+                <div className="p-5 pb-3">
+                  <Link href={`/produkt/${trailer.slug}`}>
+                    <h3 className="font-display text-base font-extrabold text-white hover:text-orange-300 transition leading-snug line-clamp-2">
+                      {trailer.title}
+                    </h3>
+                  </Link>
+                  {trailer.specs.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {trailer.specs.map((spec) => (
+                        <span
+                          key={spec}
+                          className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300"
+                        >
+                          {spec}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <h3 className="font-display text-base font-extrabold text-white mt-3 leading-snug">
-                  {trailer.title}
-                </h3>
-                <p className="text-xs text-slate-400 mt-2 line-clamp-2">{trailer.description}</p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+              <div className="px-5 pb-5 pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
                 <div>
                   <span className="text-[11px] text-slate-400 block">Tarif</span>
                   <span className="font-display text-xl font-extrabold text-white tabular-nums">
-                    {formatEuro(trailer.price)}
+                    {trailer.price > 0 ? formatEuro(trailer.price) : 'Sur devis'}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onRequestQuote(trailer)}
-                  className="rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold px-4 py-2.5 transition"
-                >
-                  Devis rapide
-                </button>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={`/produkt/${trailer.slug}`}
+                    className="rounded-xl border border-slate-700 hover:border-slate-500 text-slate-200 text-xs font-bold px-3 py-2.5 transition"
+                  >
+                    Fiche
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => onRequestQuote(trailer)}
+                    className="rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold px-3.5 py-2.5 transition"
+                  >
+                    Devis
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -141,10 +178,10 @@ export default function CareiTrailerSpotlight({
 
         <div className="mt-8 text-center">
           <Link
-            href="/shop?category=remorques"
+            href="/shop?category=remorque-cheval"
             className="inline-flex items-center gap-2 text-sm font-bold text-orange-300 hover:text-white transition"
           >
-            <span>Voir toutes les remorques &amp; vans disponibles</span>
+            <span>Voir toutes les remorques &amp; vans disponibles ({trailers.length})</span>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>

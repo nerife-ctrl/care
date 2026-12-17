@@ -33,10 +33,10 @@ export async function generateMetadata({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "FRANK HAUSGERÄTE";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
   if (!slug || slug.length === 0) {
-    return { title: `Seite nicht gefunden - ${storeName}` };
+    return { title: `Page introuvable - ${storeName}` };
   }
 
   // 1. Single-segment: Check Contact and CMS Pages first
@@ -145,15 +145,15 @@ export default async function CatchAllPage({
             <div className="bg-gradient-to-r from-stone-900 via-stone-900 to-stone-950 text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-stone-800 mb-8 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-80 h-80 bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
               <div className="relative z-10 max-w-4xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/30 text-red-400 font-bold text-xs uppercase tracking-wider mb-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-600/20 border border-orange-500/30 text-orange-300 font-bold text-xs uppercase tracking-wider mb-4">
                   <span>{isLegalSlug ? '⚖️' : '📄'}</span>
-                  <span>{isLegalSlug ? 'Offizielle Richtlinien & Transparenz' : 'Offizielle Informationen'}</span>
+                  <span>{isLegalSlug ? 'Mentions officielles & transparence' : 'Informations officielles'}</span>
                 </div>
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
                   {page.title}
                 </h1>
                 <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
-                  Frank Hausgeräte e. K. • Oberreichenbach, Deutschland • Sicherer Einkauf &amp; zuverlässige Lieferung.
+                  CAREI CONTAINERS • SIRET 850 696 691 00029 • 20 Rue Lamartine, 06000 Nice, France • Livraison sécurisée.
                 </p>
               </div>
             </div>
@@ -204,35 +204,35 @@ export default async function CatchAllPage({
             {/* Support & Legal Assistance Card */}
             <div className="bg-gradient-to-r from-stone-900 via-stone-900 to-stone-950 rounded-3xl p-6 sm:p-8 text-white border border-stone-800 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
               <div className="space-y-2 text-center lg:text-left flex-1">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-400">
-                  <span>💬</span> Kundenservice &amp; Beratung
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-400">
+                  <span>💬</span> Service Client &amp; Conseil
                 </span>
                 <h3 className="text-xl sm:text-2xl font-bold text-white">
-                  Fragen zu Rückgabe, Garantie oder Rechnungen?
+                  Questions sur la livraison, les garanties ou la facturation ?
                 </h3>
                 <p className="text-stone-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-                  Unser Kundenservice steht Ihnen für alle Fragen zu Ihrer Bestellung, Lieferungen oder Garantieangelegenheiten gerne zur Verfügung.
+                  Notre équipe basée à Nice est disponible pour répondre à toutes vos questions concernant votre commande, la livraison camion-grue ou vos documents officiels.
                 </p>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto shrink-0">
                 <a
-                  href="mailto:kontakt@frankhausgeraete.de"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm whitespace-nowrap shadow-lg shadow-red-600/30 transition-all flex items-center justify-center gap-2.5 shrink-0"
+                  href="mailto:contact@careicontainers.com"
+                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-sm whitespace-nowrap shadow-lg shadow-orange-600/30 transition-all flex items-center justify-center gap-2.5 shrink-0"
                 >
                   <svg className="w-4 h-4 shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
-                  <span>E-Mail senden</span>
+                  <span>Envoyer un e-mail</span>
                 </a>
                 <Link
-                  href="/kontakt"
+                  href="/contact"
                   className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-semibold text-sm whitespace-nowrap border border-stone-700 transition-all flex items-center justify-center gap-2.5 shrink-0"
                 >
                   <svg className="w-4 h-4 shrink-0 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>
-                  <span>Kontaktseite</span>
+                  <span>Page contact</span>
                 </Link>
               </div>
             </div>
@@ -240,7 +240,7 @@ export default async function CatchAllPage({
             {/* Copyright Banner */}
             <div className="mt-8 pt-6 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 text-center sm:text-left">
               <div>
-                <span>© {new Date().getFullYear()} Frank Hausgeräte e. K. Alle Rechte vorbehalten.</span>
+                <span>© {new Date().getFullYear()} CAREI CONTAINERS — SIRET 850 696 691 00029 — Tous droits réservés.</span>
               </div>
             </div>
 
