@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import CareiHero, { type HeroConditionFilter } from './CareiHero';
 import CareiTrustBar from './CareiTrustBar';
 import CareiCategoryBento from './CareiCategoryBento';
@@ -9,7 +11,6 @@ import CareiSizeComparator from './CareiSizeComparator';
 import CareiTrailerSpotlight from './CareiTrailerSpotlight';
 import CareiDeliveryProcess from './CareiDeliveryProcess';
 import CareiTestimonials from './CareiTestimonials';
-import CareiQuoteSection from './CareiQuoteSection';
 import {
   formatEuro,
   type CareiCatalogItem,
@@ -35,13 +36,11 @@ export default function CareiLandingClient({
   reviews,
   totalUnitsCount,
 }: CareiLandingClientProps) {
+  const router = useRouter();
   const [conditionFilter, setConditionFilter] = useState<HeroConditionFilter>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | CareiCategorySlug>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [maxPriceFilter, setMaxPriceFilter] = useState('all');
-
-  const [quoteSubject, setQuoteSubject] = useState('');
-  const [quoteDetails, setQuoteDetails] = useState('');
 
   const scrollToElement = (id: string) => {
     if (typeof document === 'undefined') return;
@@ -114,19 +113,17 @@ export default function CareiLandingClient({
   };
 
   const handleRequestItemQuote = (item: CareiCatalogItem) => {
-    setQuoteSubject(`Devis pour : ${item.title}`);
-    setQuoteDetails(
-      `Bonjour,\nJe souhaite recevoir un devis (avec option livraison) pour :\n- Modèle : ${item.title}\n- Catégorie : ${item.categoryName}\n- État : ${item.condition}${item.year ? ` (${item.year})` : ''}\n- Tarif affiché : ${item.price > 0 ? `${formatEuro(item.price)} HT` : 'Sur devis'}`
-    );
-    scrollToElement('devis-express');
+    const subject = `Devis pour : ${item.title}`;
+    const details = `Bonjour,\nJe souhaite recevoir un devis (avec option livraison) pour :\n- Modèle : ${item.title}\n- Catégorie : ${item.categoryName}\n- État : ${item.condition}${item.year ? ` (${item.year})` : ''}\n- Tarif affiché : ${item.price > 0 ? `${formatEuro(item.price)} HT` : 'Sur devis'}`;
+    const params = new URLSearchParams({ subject, details });
+    router.push(`/demander-un-devis?${params.toString()}`);
   };
 
   const handleRequestSizeQuote = (spec: CareiSizeSpec) => {
-    setQuoteSubject(`Devis conteneur format ${spec.label}`);
-    setQuoteDetails(
-      `Bonjour,\nJe souhaite recevoir un devis pour un conteneur format ${spec.label} (${spec.extDimensions}, ${spec.surfaceM2} / ${spec.volumeM3}) avec livraison.`
-    );
-    scrollToElement('devis-express');
+    const subject = `Devis conteneur format ${spec.label}`;
+    const details = `Bonjour,\nJe souhaite recevoir un devis pour un conteneur format ${spec.label} (${spec.extDimensions}, ${spec.surfaceM2} / ${spec.volumeM3}) avec livraison.`;
+    const params = new URLSearchParams({ subject, details });
+    router.push(`/demander-un-devis?${params.toString()}`);
   };
 
   return (
@@ -180,10 +177,52 @@ export default function CareiLandingClient({
 
       <CareiTestimonials reviews={reviews} />
 
-      <CareiQuoteSection
-        prefilledSubject={quoteSubject}
-        prefilledDetails={quoteDetails}
-      />
+      <section
+        id="devis-express"
+        className="py-14 sm:py-16 bg-[#0B1120] text-white border-t border-slate-800/80 scroll-mt-24"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl bg-slate-900/90 border border-slate-800 p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-2xl">
+            <div className="max-w-2xl space-y-3">
+              <span className="text-xs font-extrabold tracking-[0.2em] uppercase text-[#FB923C]">
+                Devis express sous 24h
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
+                Un projet spécifique ou une livraison camion-grue à chiffrer ?
+              </h2>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Indiquez le format souhaité, vos aménagements sur mesure et votre commune de livraison : notre équipe basée à Nice vous répond sous 24h.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <Link
+                href="/demander-un-devis"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-sm px-6 py-4 shadow-lg shadow-orange-600/25 transition whitespace-nowrap"
+              >
+                <span>Demander un devis gratuit</span>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </Link>
+              <a
+                href="tel:+33754014068"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-sm px-5 py-4 transition whitespace-nowrap"
+              >
+                <svg className="w-4 h-4 text-[#FB923C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                  />
+                </svg>
+                <span>+33 7 54 01 40 68</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

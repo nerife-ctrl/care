@@ -31,11 +31,11 @@ export default function BackToTop() {
       {isVisible && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-44 lg:bottom-24 right-6 z-40 bg-yellow-400 hover:bg-orange-500 text-gray-900 hover:text-white p-3 rounded-full shadow-lg transition-all transform hover:scale-110 flex items-center justify-center opacity-90 hover:opacity-100"
+          className="fixed bottom-36 lg:bottom-24 right-4 sm:right-6 z-40 bg-[#0B1120] hover:bg-[#EA580C] text-white border border-slate-700/80 hover:border-[#EA580C] w-11 h-11 rounded-xl shadow-lg shadow-slate-950/25 transition-all hover:-translate-y-0.5 flex items-center justify-center cursor-pointer"
           aria-label="Retour en haut"
         >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M5 11l7-7 7 7M5 18l7-7 7 7" />
           </svg>
         </button>
       )}

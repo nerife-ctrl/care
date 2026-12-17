@@ -110,7 +110,7 @@ export default function MobileSidebar({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Menü schließen"
+            aria-label="Fermer le menu"
             className="w-9 h-9 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white hover:bg-stone-200 border border-stone-200 rounded-full transition-colors cursor-pointer"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -124,12 +124,12 @@ export default function MobileSidebar({
           <Link
             href="/account"
             onClick={onClose}
-            className="flex items-center gap-2 p-2 bg-white rounded-xl border border-stone-200 text-xs font-bold text-stone-800 hover:border-red-400 hover:text-red-600 transition shadow-xs"
+            className="flex items-center gap-2 p-2 bg-white rounded-xl border border-stone-200 text-xs font-bold text-stone-800 hover:border-[#EA580C] hover:text-[#EA580C] transition shadow-xs"
           >
-            <svg className="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
-            <span className="truncate">Minha Conta</span>
+            <span className="truncate">Mon compte</span>
           </Link>
 
           <button
@@ -138,20 +138,34 @@ export default function MobileSidebar({
               onClose();
               cartStore.setIsOpen(true);
             }}
-            className="flex items-center justify-between p-2 bg-white rounded-xl border border-stone-200 text-xs font-bold text-stone-800 hover:border-red-400 hover:text-red-600 transition shadow-xs cursor-pointer"
+            className="flex items-center justify-between p-2 bg-white rounded-xl border border-stone-200 text-xs font-bold text-stone-800 hover:border-[#EA580C] hover:text-[#EA580C] transition shadow-xs cursor-pointer"
           >
             <span className="flex items-center gap-2 truncate">
-              <svg className="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
               <span>Panier</span>
             </span>
             {mounted && cartStore.getTotalItems() > 0 && (
-              <span className="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">
+              <span className="bg-[#EA580C] text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">
                 {cartStore.getTotalItems()}
               </span>
             )}
           </button>
+        </div>
+
+        {/* Dedicated Quote CTA */}
+        <div className="px-3.5 pt-3.5">
+          <Link
+            href="/demander-un-devis"
+            onClick={onClose}
+            className="flex items-center justify-center gap-2 w-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm shadow-orange-600/20 transition"
+          >
+            <span>Demander un devis</span>
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
         </div>
 
         {/* Navigation Section */}
@@ -162,7 +176,7 @@ export default function MobileSidebar({
               <Link
                 href="/"
                 onClick={onClose}
-                className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-800 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors"
+                className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-800 hover:bg-orange-50 hover:text-[#EA580C] rounded-xl transition-colors"
               >
                 <span>Accueil</span>
                 <span className="text-stone-400 text-xs">&rarr;</span>
@@ -174,7 +188,7 @@ export default function MobileSidebar({
               <button
                 type="button"
                 onClick={() => setIsCategoriesOpen(!isCategoriesOpen)}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-900 bg-stone-100/90 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors cursor-pointer mt-1"
+                className="w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-900 bg-stone-100/90 hover:bg-orange-50 hover:text-[#EA580C] rounded-xl transition-colors cursor-pointer mt-1"
               >
                 <span className="flex items-center gap-2">
                   <span>📂</span>
@@ -186,13 +200,13 @@ export default function MobileSidebar({
               </button>
 
               {isCategoriesOpen && (
-                <ul className="mt-1 ml-2 space-y-1 border-l-2 border-red-500/30 pl-2 py-1">
+                <ul className="mt-1 ml-2 space-y-1 border-l-2 border-orange-500/30 pl-2 py-1">
                   {displayCategories.map((cat: any, idx: number) => (
                     <li key={cat.id || idx}>
                       <Link
-                        href={`/produkt-kategorie/${cat.slug || cat.id}`}
+                        href={`/shop?category=${cat.slug || cat.id}`}
                         onClick={onClose}
-                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-700 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-700 hover:text-[#EA580C] hover:bg-orange-50 rounded-lg transition-colors"
                       >
                         <span className="flex items-center gap-2">
                           {cat.icon && <span>{cat.icon}</span>}
@@ -214,7 +228,7 @@ export default function MobileSidebar({
                 <Link
                   href={link.url}
                   onClick={onClose}
-                  className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-800 hover:bg-red-50 hover:text-red-600 rounded-xl transition-colors"
+                  className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-800 hover:bg-orange-50 hover:text-[#EA580C] rounded-xl transition-colors"
                 >
                   <span>{link.label}</span>
                   <span className="text-stone-400 text-xs">&rarr;</span>
@@ -230,8 +244,8 @@ export default function MobileSidebar({
             <p className="font-bold text-stone-900 uppercase tracking-wider text-[11px]">Service Client</p>
 
             {hasPhone && (
-              <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className="flex items-center gap-2 text-stone-600 hover:text-red-600 transition">
-                <svg className="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className="flex items-center gap-2 text-stone-600 hover:text-[#EA580C] transition">
+                <svg className="w-4 h-4 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
                 <span>{contactPhone}</span>
@@ -239,8 +253,8 @@ export default function MobileSidebar({
             )}
 
             {hasEmail && (
-              <a href={`mailto:${contactEmail}`} className="flex items-center gap-2 text-stone-600 hover:text-red-600 transition truncate">
-                <svg className="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <a href={`mailto:${contactEmail}`} className="flex items-center gap-2 text-stone-600 hover:text-[#EA580C] transition truncate">
+                <svg className="w-4 h-4 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
                 <span className="truncate">{contactEmail}</span>

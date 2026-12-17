@@ -36,9 +36,9 @@ export default function CareiLogo({
     <Image
       src={src}
       alt="CAREI CONTAINERS"
-      width={190}
-      height={54}
-      className={`object-contain w-auto ${compact ? 'h-8 sm:h-9' : 'h-9 sm:h-10'} ${className}`}
+      width={150}
+      height={40}
+      className={`object-contain w-auto ${compact ? 'h-6 sm:h-7' : 'h-7 sm:h-8'} ${className}`}
       priority
     />
   );

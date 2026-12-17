@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useEffect, useState, useTransition } from 'react';
+import Link from 'next/link';
 import { submitContactMessage } from '@/actions/contact';
 
 interface CareiQuoteSectionProps {
-  prefilledSubject: string;
-  prefilledDetails: string;
+  prefilledSubject?: string;
+  prefilledDetails?: string;
+  standalone?: boolean;
 }
 
 const CUSTOM_OPTIONS = [
@@ -17,8 +19,9 @@ const CUSTOM_OPTIONS = [
 ];
 
 export default function CareiQuoteSection({
-  prefilledSubject,
-  prefilledDetails,
+  prefilledSubject = '',
+  prefilledDetails = '',
+  standalone = false,
 }: CareiQuoteSectionProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -75,19 +78,36 @@ export default function CareiQuoteSection({
   return (
     <section
       id="devis-express"
-      className="py-16 sm:py-20 bg-slate-900 text-white relative overflow-hidden scroll-mt-24"
+      className={`${
+        standalone ? 'py-12 sm:py-16 lg:py-20' : 'py-16 sm:py-20'
+      } bg-slate-900 text-white relative overflow-hidden scroll-mt-24`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left: Advisor Info & Custom Conversions */}
           <div className="lg:col-span-5 space-y-6">
             <div>
+              {standalone && (
+                <nav aria-label="Fil d'Ariane" className="mb-4 flex items-center gap-2 text-xs text-slate-400">
+                  <Link href="/" className="hover:text-white transition">
+                    Accueil
+                  </Link>
+                  <span>/</span>
+                  <span className="text-orange-300 font-semibold">Demander un devis</span>
+                </nav>
+              )}
               <span className="text-xs font-extrabold tracking-[0.2em] uppercase text-[#FB923C]">
                 Devis express sous 24h
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
-                Un projet spécifique ou une livraison à chiffrer ?
-              </h2>
+              {standalone ? (
+                <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
+                  Un projet spécifique ou une livraison à chiffrer ?
+                </h1>
+              ) : (
+                <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
+                  Un projet spécifique ou une livraison à chiffrer ?
+                </h2>
+              )}
               <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed">
                 Indiquez le modèle souhaité et votre commune de livraison : notre équipe basée à
                 Nice vous adresse un devis complet incluant le transport par camion-grue.

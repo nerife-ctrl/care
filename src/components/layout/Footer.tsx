@@ -221,7 +221,7 @@ export default function Footer({
             </h4>
             <ul className={`space-y-2.5 text-xs sm:text-sm text-slate-400 ${openSection === 'services' ? 'block pb-3' : 'hidden md:block'}`}>
               <li>
-                <Link href="/#devis-express" className="hover:text-white transition">
+                <Link href="/demander-un-devis" className="hover:text-white transition">
                   Demander un devis
                 </Link>
               </li>

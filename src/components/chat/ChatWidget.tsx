@@ -179,40 +179,43 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          aria-label={t('open_chat') || "Open Chat"}
-          className="bg-red-600 hover:bg-red-700 text-white rounded-full p-4 shadow-lg transition-transform hover:scale-105 flex items-center justify-center cursor-pointer"
+          aria-label={t('open_chat') || "Ouvrir le chat"}
+          className="w-14 h-14 rounded-2xl bg-[#EA580C] hover:bg-[#C2410C] text-white shadow-xl shadow-orange-600/30 ring-2 ring-white/90 transition-all hover:scale-105 flex items-center justify-center relative cursor-pointer"
         >
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-white" />
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+          </svg>
         </button>
       )}
 
       {isOpen && (
-        <div className="bg-white w-80 sm:w-96 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-100" style={{ height: '500px', maxHeight: '80vh' }}>
+        <div className="bg-white w-80 sm:w-96 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200" style={{ height: '500px', maxHeight: '80vh' }}>
           {/* Header */}
-          <div className="bg-red-600 p-4 text-white flex justify-between items-center">
+          <div className="bg-[#0B1120] p-4 text-white flex justify-between items-center border-b border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center overflow-hidden border-2 border-red-400">
+              <div className="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center overflow-hidden ring-1 ring-white/15">
                 {storeIcon ? (
                   <img src={storeIcon} alt={storeName || "Store"} className="w-full h-full object-contain" />
                 ) : (
-                  <span className="text-red-700 font-bold text-xl">{storeName.charAt(0)}</span>
+                  <span className="text-[#EA580C] font-bold text-xl">{storeName.charAt(0)}</span>
                 )}
               </div>
               <div>
                 <h3 className="font-bold leading-tight">{storeName}</h3>
-                <p className="text-xs text-red-100">{t('we_reply_quickly')}</p>
+                <p className="text-xs text-slate-300">{t('we_reply_quickly')}</p>
               </div>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-red-100 hover:text-white transition">
+            <button onClick={() => setIsOpen(false)} aria-label="Fermer le chat" className="text-slate-300 hover:text-white transition cursor-pointer">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
 
           {/* Body */}
           {!hasRegistered ? (
-            <div className="flex-1 p-6 bg-gray-50 flex flex-col justify-center">
-              <h4 className="font-bold text-gray-800 mb-2">{t('welcome')}</h4>
-              <p className="text-sm text-gray-600 mb-4">{t('please_enter_details')}</p>
+            <div className="flex-1 p-6 bg-slate-50 flex flex-col justify-center">
+              <h4 className="font-bold text-slate-900 mb-2">{t('welcome')}</h4>
+              <p className="text-sm text-slate-600 mb-4">{t('please_enter_details')}</p>
               <form onSubmit={handleRegister} className="flex flex-col gap-3">
                 <input
                   type="text"
@@ -220,7 +223,7 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                   placeholder={t('your_name')}
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-red-500 text-sm"
+                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#EA580C] focus:border-[#EA580C] focus:outline-none text-sm"
                 />
                 <input
                   type="email"
@@ -228,11 +231,11 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                   placeholder={t('your_email')}
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-red-500 text-sm"
+                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#EA580C] focus:border-[#EA580C] focus:outline-none text-sm"
                 />
                 <button
                   type="submit"
-                  className="w-full bg-red-600 text-white font-semibold py-2 rounded-md hover:bg-red-700 transition mt-2"
+                  className="w-full bg-[#EA580C] text-white font-semibold py-2.5 rounded-xl hover:bg-[#C2410C] transition mt-2 cursor-pointer"
                 >
                   {t('start_chat')}
                 </button>
@@ -241,9 +244,9 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
           ) : (
             <>
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 bg-gray-50 flex flex-col gap-3">
+              <div className="flex-1 overflow-y-auto p-4 bg-slate-50 flex flex-col gap-3">
                 {messages.length === 0 && (
-                  <div className="text-center text-gray-500 text-sm mt-8">
+                  <div className="text-center text-slate-500 text-sm mt-8">
                     {t('send_message_prompt')}
                   </div>
                 )}
@@ -251,11 +254,11 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                   const isCustomer = msg.sender === ChatSender.CUSTOMER;
                   return (
                     <div key={msg.id} className={`flex flex-col ${isCustomer ? 'items-end' : 'items-start'}`}>
-                      <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm shadow-sm whitespace-pre-wrap break-words leading-relaxed ${isCustomer ? 'bg-red-600 text-white rounded-br-none' : 'bg-white text-gray-800 border border-gray-100 rounded-bl-none'
+                      <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm shadow-sm whitespace-pre-wrap break-words leading-relaxed ${isCustomer ? 'bg-[#EA580C] text-white rounded-br-none' : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-none'
                         }`}>
                         {msg.content}
                       </div>
-                      <span className="text-[10px] text-gray-500 mt-1 px-1">
+                      <span className="text-[10px] text-slate-500 mt-1 px-1">
                         {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -265,7 +268,7 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
               </div>
 
               {/* Input */}
-              <div className="p-3 bg-white border-t border-gray-100">
+              <div className="p-3 bg-white border-t border-slate-200">
                 <form onSubmit={handleSend} className="flex items-end gap-2">
                   <textarea
                     ref={textareaRef}
@@ -274,14 +277,17 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                     onKeyDown={handleKeyDown}
                     placeholder={t('your_message')}
                     rows={1}
-                    className="flex-1 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition resize-none max-h-32 min-h-[40px] leading-relaxed"
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C] focus:border-[#EA580C] transition resize-none max-h-32 min-h-[40px] leading-relaxed"
                   />
                   <button
                     type="submit"
                     disabled={!newMessage.trim()}
-                    className="bg-red-600 text-white p-2.5 rounded-full hover:bg-red-700 disabled:opacity-50 disabled:hover:bg-red-600 transition flex items-center justify-center shrink-0 h-[40px] w-[40px] cursor-pointer"
+                    aria-label="Envoyer"
+                    className="bg-[#EA580C] text-white p-2.5 rounded-xl hover:bg-[#C2410C] disabled:opacity-50 disabled:hover:bg-[#EA580C] transition flex items-center justify-center shrink-0 h-[40px] w-[40px] cursor-pointer"
                   >
-                    <svg className="w-5 h-5 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                    </svg>
                   </button>
                 </form>
               </div>

@@ -126,12 +126,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
   const contactSlug = settingsMap.CONTACT_SLUG || "contact";
   const defaultMenuLinks = [
-    { label: "Accueil", url: "/" },
-    { label: "Conteneurs", url: "/#catalogue" },
-    { label: "Bungalows", url: "/#catalogue" },
-    { label: "Remorques & Vans", url: "/#remorques" },
-    { label: "Guide des tailles", url: "/#tailles" },
-    { label: "Livraison", url: "/#livraison" },
+    { label: "Conteneurs", url: "/shop?category=conteneur-maritime" },
+    { label: "Bungalows", url: "/shop?category=bungalow" },
+    { label: "Remorques & Vans", url: "/shop?category=remorque-cheval" },
+    { label: "FAQ", url: "/faq" },
     { label: "Contact", url: `/${contactSlug}` },
   ];
 
@@ -159,7 +157,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     {
       title: "Services & Infos",
       links: [
-        { label: "Demander un devis", url: "/#devis-express" },
+        { label: "Demander un devis", url: "/demander-un-devis" },
         { label: "Guide des tailles", url: "/#tailles" },
         { label: "Livraison & Grue", url: "/#livraison" },
         { label: "Suivi de commande", url: "/order-tracking" },
@@ -192,10 +190,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     await getCachedProductCounts();
 
   const storeSettings = {
-    announcement:
+    announcement: (
       settingsMap.HEADER_ANNOUNCEMENT_TEXT ||
       settingsMap.HEADER_ANNOUNCEMENT ||
-      "Stock permanent en France depuis 2021 • Livraison & déchargement camion-grue partout en France • Devis sous 24h",
+      "Livraison & déchargement camion-grue partout en France • Devis sous 24h"
+    ).replace(/^Stock permanent en France depuis 2021\s*[•|-]?\s*/i, ""),
     logoImage:
       settingsMap.HEADER_LOGO_IMAGE && settingsMap.HEADER_LOGO_IMAGE !== "/logo.png"
         ? settingsMap.HEADER_LOGO_IMAGE
@@ -378,7 +377,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     settingsMap.CHAT_STORE_ICON ||
                     settingsMap.HEADER_LOGO_IMAGE ||
                     settingsMap.FAVICON_IMAGE ||
-                    "/images/carei/cat-maritime.png"
+                    "/images/carei/carei-containers-logo-dark.png"
                   }
                 />
               </StoreLayout>
