@@ -223,12 +223,6 @@ export default function Header({
             </a>
             <div className="flex items-center gap-2 shrink-0">
               <CurrencySwitcher variant="mobilebar" />
-              <Link
-                href={localizePath('/demander-un-devis', locale)}
-                className="font-bold text-[#FB923C] hover:text-white transition shrink-0 whitespace-nowrap"
-              >
-                {dict.header.requestQuote}
-              </Link>
             </div>
           </div>
         </div>
