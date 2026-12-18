@@ -10,6 +10,7 @@ import ZoomController from "@/components/layout/ZoomController";
 import GoogleAnalytics from "@/components/layout/GoogleAnalytics";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
+import { headers } from "next/headers";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Toaster } from "react-hot-toast";
 import {
@@ -20,6 +21,13 @@ import {
 } from "@/lib/cache";
 import { safeJsonLd } from "@/lib/security";
 import { SITE_URL } from "@/lib/site";
+import {
+  LOCALE_META,
+  buildHreflangAlternates,
+  localizePath,
+  normalizeLocale,
+} from "@/i18n/config";
+import { getCareiDictionary } from "@/i18n/dictionaries";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -37,17 +45,28 @@ const jakarta = Plus_Jakarta_Sans({
 const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settingsMap = await getCachedSettings();
+  const [settingsMap, rawLocale] = await Promise.all([
+    getCachedSettings(),
+    getLocale(),
+  ]);
+  const locale = normalizeLocale(rawLocale);
+  const dict = await getCareiDictionary(locale);
+
+  let currentPath = "/";
+  try {
+    const h = await headers();
+    currentPath = h.get("x-pathname") || "/";
+  } catch {
+    currentPath = "/";
+  }
+
   const faviconUrl = settingsMap["FAVICON_IMAGE"];
-  const title =
-    settingsMap["HOME_META_TITLE"] ||
-    "CAREI CONTAINERS | Conteneurs Maritimes, Bungalows & Remorques en France";
-  const description =
-    settingsMap["HOME_META_DESCRIPTION"] ||
-    "Vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté, Debon & Böckmann. Stock permanent depuis 2021, livraison avec camion-grue partout en France.";
+  const title = settingsMap["HOME_META_TITLE"] || dict.seo.homeTitle;
+  const description = settingsMap["HOME_META_DESCRIPTION"] || dict.seo.homeDescription;
   const ogImage = settingsMap["HEADER_LOGO_IMAGE"] || "/images/carei/carei-containers-logo-dark.png";
 
   const baseUrl = SITE_URL;
+  const canonicalUrl = `${baseUrl.replace(/\/$/, "")}${localizePath(currentPath, locale)}`;
 
   const googleRaw = settingsMap["GOOGLE_SITE_VERIFICATION"]?.trim();
   const bingRaw = (settingsMap["BING_SITE_VERIFICATION"] || settingsMap["MSVALIDATE_01"])?.trim();
@@ -69,17 +88,22 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(baseUrl),
     title,
     description,
+    alternates: {
+      canonical: canonicalUrl,
+      languages: buildHreflangAlternates(baseUrl, currentPath),
+    },
     openGraph: {
       title,
       description,
-      url: baseUrl,
+      url: canonicalUrl,
       siteName: storeName,
+      locale: LOCALE_META[locale].ogLocale,
       images: [
         {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: `${storeName} — Conteneurs, Bungalows & Remorques`,
+          alt: `${storeName} — ${dict.seo.shopTitle}`,
         },
       ],
       type: "website",
@@ -106,12 +130,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const messages = await getMessages();
-  const locale = await getLocale();
+  const [messages, rawLocale, settingsMap] = await Promise.all([
+    getMessages(),
+    getLocale(),
+    getCachedSettings(),
+  ]);
+  const locale = normalizeLocale(rawLocale);
+  const dict = await getCareiDictionary(locale);
 
   const userRole: "ADMIN" | "CUSTOMER" | null = null;
-
-  const settingsMap = await getCachedSettings();
 
   const currencyOptions = {
     currencySymbol: settingsMap.currencySymbol || defaultCurrencyOptions.currencySymbol,
@@ -126,11 +153,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
   const contactSlug = settingsMap.CONTACT_SLUG || "contact";
   const defaultMenuLinks = [
-    { label: "Conteneurs", url: "/shop?category=conteneur-maritime" },
-    { label: "Bungalows", url: "/shop?category=bungalow" },
-    { label: "Remorques & Vans", url: "/shop?category=remorque-cheval" },
-    { label: "FAQ", url: "/faq" },
-    { label: "Contact", url: `/${contactSlug}` },
+    { label: dict.header.nav.containers, url: "/shop?category=conteneur-maritime" },
+    { label: dict.header.nav.bungalows, url: "/shop?category=bungalow" },
+    { label: dict.header.nav.trailers, url: "/shop?category=remorque-cheval" },
+    { label: dict.header.nav.faq, url: "/faq" },
+    { label: dict.header.nav.contact, url: `/${contactSlug}` },
   ];
 
   let menuLinks = defaultMenuLinks;
@@ -144,24 +171,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   const defaultFooterColumns = [
     {
-      title: "Nos Gammes",
+      title: dict.footer.rangesHeading,
       links: [
-        { label: "Conteneurs Maritimes", url: "/shop?category=conteneur-maritime" },
-        { label: "Conteneurs Isolés", url: "/shop?category=conteneur-isole" },
-        { label: "Conteneurs Frigorifiques", url: "/shop?category=conteneur-refrigere" },
-        { label: "Conteneurs Offshores", url: "/shop?category=conteneur-offshore" },
-        { label: "Bungalows & Modulaires", url: "/shop?category=bungalow" },
-        { label: "Remorques & Vans", url: "/shop?category=remorque-cheval" },
+        { label: dict.categories["conteneurs-maritimes"].name, url: "/shop?category=conteneur-maritime" },
+        { label: dict.categories["conteneurs-isoles"].name, url: "/shop?category=conteneur-isole" },
+        { label: dict.categories["conteneurs-frigorifiques"].name, url: "/shop?category=conteneur-refrigere" },
+        { label: dict.categories["conteneurs-offshores"].name, url: "/shop?category=conteneur-offshore" },
+        { label: dict.categories.bungalows.name, url: "/shop?category=bungalow" },
+        { label: dict.categories.remorques.name, url: "/shop?category=remorque-cheval" },
       ],
     },
     {
-      title: "Services & Infos",
+      title: dict.footer.servicesHeading,
       links: [
-        { label: "Demander un devis", url: "/demander-un-devis" },
-        { label: "Guide des tailles", url: "/#tailles" },
-        { label: "Livraison & Grue", url: "/#livraison" },
-        { label: "Suivi de commande", url: "/order-tracking" },
-        { label: "Contact", url: `/${contactSlug}` },
+        { label: dict.footer.servicesLinks.requestQuote, url: "/demander-un-devis" },
+        { label: dict.footer.servicesLinks.sizeGuide, url: "/#tailles" },
+        { label: dict.footer.servicesLinks.deliveryCrane, url: "/#livraison" },
+        { label: dict.footer.servicesLinks.orderTracking, url: "/order-tracking" },
+        { label: dict.footer.servicesLinks.contact, url: `/${contactSlug}` },
       ],
     },
   ];
@@ -173,7 +200,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch (e) {}
 
   const defaultTopBarLinks = [
-    { label: "Suivi de commande", icon: "truck", url: "/order-tracking" },
+    { label: dict.header.topBarTracking, icon: "truck", url: "/order-tracking" },
   ];
   let topBarLinks = defaultTopBarLinks;
   try {
@@ -193,7 +220,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     announcement: (
       settingsMap.HEADER_ANNOUNCEMENT_TEXT ||
       settingsMap.HEADER_ANNOUNCEMENT ||
-      "Livraison & déchargement camion-grue partout en France • Devis sous 24h"
+      dict.header.announcement
     ).replace(/^Stock permanent en France depuis 2021\s*[•|-]?\s*/i, ""),
     logoImage:
       settingsMap.HEADER_LOGO_IMAGE && settingsMap.HEADER_LOGO_IMAGE !== "/logo.png"
@@ -214,14 +241,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     footerHeadingColor: settingsMap.FOOTER_HEADING_COLOR || "#ffffff",
     footerAddress1: settingsMap.FOOTER_ADDRESS_1 ?? "20 Rue Lamartine, 06000 Nice, France",
     footerAddress2: settingsMap.FOOTER_ADDRESS_2 ?? "",
-    footerLocationsTitle: settingsMap.FOOTER_LOCATIONS_TITLE || "Siège & Dépôt",
-    footerNewsletterTitle: settingsMap.FOOTER_NEWSLETTER_TITLE || "NEWSLETTER & ARRIVAGES",
+    footerLocationsTitle: settingsMap.FOOTER_LOCATIONS_TITLE || dict.footer.locationsTitle,
+    footerNewsletterTitle: settingsMap.FOOTER_NEWSLETTER_TITLE || dict.footer.newsletterTitle,
     footerNewsletterText:
-      settingsMap.FOOTER_NEWSLETTER_TEXT ||
-      "Recevez nos arrivages hebdomadaires de conteneurs, bungalows et remorques en stock.",
-    footerNewsletterPlaceholder: settingsMap.FOOTER_NEWSLETTER_PLACEHOLDER || "Votre adresse e-mail",
-    footerCallUsText: settingsMap.FOOTER_CALL_US_TEXT || "Conseiller dédié",
-    footerCopyright: settingsMap.FOOTER_COPYRIGHT || "© 2026 CAREI CONTAINERS. Tous droits réservés.",
+      settingsMap.FOOTER_NEWSLETTER_TEXT || dict.footer.newsletterText,
+    footerNewsletterPlaceholder:
+      settingsMap.FOOTER_NEWSLETTER_PLACEHOLDER || dict.footer.newsletterPlaceholder,
+    footerCallUsText: settingsMap.FOOTER_CALL_US_TEXT || dict.footer.callUsText,
+    footerCopyright: settingsMap.FOOTER_COPYRIGHT || dict.footer.copyright,
     footerSocialFacebook: settingsMap.FOOTER_SOCIAL_FACEBOOK || "#",
     footerSocialTwitter: settingsMap.FOOTER_SOCIAL_TWITTER || "#",
     footerSocialInstagram: settingsMap.FOOTER_SOCIAL_INSTAGRAM || "#",
@@ -229,8 +256,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     footerColumns,
     footerLogoImage: settingsMap.FOOTER_LOGO_IMAGE || settingsMap.HEADER_LOGO_IMAGE || "",
     footerDescription:
-      settingsMap.FOOTER_DESCRIPTION ||
-      "Spécialiste français depuis 2021 de la vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté, Debon & Böckmann.",
+      settingsMap.FOOTER_DESCRIPTION || dict.footer.description,
     footerShowAddress: settingsMap.FOOTER_SHOW_ADDRESS !== "false",
     footerShowEmail: settingsMap.FOOTER_SHOW_EMAIL !== "false",
     footerShowPhone: settingsMap.FOOTER_SHOW_PHONE !== "false",
@@ -250,17 +276,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     maintenanceImage: settingsMap.MAINTENANCE_IMAGE || "",
     searchBorderColor: settingsMap.SEARCH_BORDER_COLOR || "#e2e8f0",
     searchPlaceholder:
-      settingsMap.SEARCH_PLACEHOLDER || "Rechercher un conteneur 20', bungalow, remorque...",
-    searchBtnText: settingsMap.SEARCH_BTN_TEXT || "Rechercher",
+      settingsMap.SEARCH_PLACEHOLDER || dict.header.searchPlaceholder,
+    searchBtnText: settingsMap.SEARCH_BTN_TEXT || dict.hero.searchBtn,
     searchBtnBgColor: settingsMap.SEARCH_BTN_BG_COLOR || "#ea580c",
     searchBtnTextColor: settingsMap.SEARCH_BTN_TEXT_COLOR || "#ffffff",
     showNew: newProductsCount > 0,
     showHot: hotProductsCount >= 3,
     showSale: saleProductsCount > 0,
-    mobileAboutTitle: settingsMap.MOBILE_ABOUT_TITLE || "À propos de CAREI CONTAINERS",
+    mobileAboutTitle: settingsMap.MOBILE_ABOUT_TITLE || "CAREI CONTAINERS",
     mobileAboutDesc:
-      settingsMap.MOBILE_ABOUT_DESC ||
-      "Vente et livraison de conteneurs maritimes, frigorifiques, bungalows modulaires et remorques partout en France depuis 2021.",
+      settingsMap.MOBILE_ABOUT_DESC || dict.footer.description,
     mobileMenuLinks: (() => {
       try {
         return settingsMap.MOBILE_MENU_LINKS ? JSON.parse(settingsMap.MOBILE_MENU_LINKS) : menuLinks;
@@ -308,7 +333,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   )}:wght@300;400;500;600;700;800&display=swap`;
 
   return (
-    <html lang={locale} className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
+    <html lang={LOCALE_META[locale].htmlLang} className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
       <head>
         <link rel="alternate" type="application/rss+xml" title={`${storeName} - Blog RSS`} href="/rss.xml" />
         {settingsMap.FAVICON_IMAGE && (
@@ -357,8 +382,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 addressLocality: "Nice",
                 addressCountry: settingsMap.STORE_COUNTRY || "FR",
               },
-              description:
-                "Vente et livraison de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques en France depuis 2021. SIRET 85069669100029.",
+              description: dict.seo.homeDescription,
             }),
           }}
         />

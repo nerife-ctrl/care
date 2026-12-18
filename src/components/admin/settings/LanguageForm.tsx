@@ -8,7 +8,7 @@ export default function LanguageForm({ initialSettings }: { initialSettings: Rec
   const tSettings = useTranslations('AdminSettings');
   const router = useRouter();
 
-  const [activeLanguage, setActiveLanguage] = useState(initialSettings.active_language || 'en');
+  const [activeLanguage, setActiveLanguage] = useState(initialSettings.active_language || 'fr');
   const [translationScope, setTranslationScope] = useState(initialSettings.translation_scope || 'all');
 
   const [isLoading, setIsLoading] = useState(false);
@@ -55,11 +55,12 @@ export default function LanguageForm({ initialSettings }: { initialSettings: Rec
               onChange={(e) => setActiveLanguage(e.target.value)}
               className="w-full max-w-md px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
             >
-              <option value="pt">Português (Portuguese)</option>
               <option value="fr">Français (French)</option>
-              <option value="en">English</option>
-              <option value="es">Español (Spanish)</option>
-              <option value="de">Deutsch (German)</option>
+              <option value="en">English (Anglais)</option>
+              <option value="de">Deutsch (Allemand)</option>
+              <option value="da">Dansk (Danois)</option>
+              <option value="hu">Magyar (Hongrois)</option>
+              <option value="no">Norsk (Norvégien)</option>
             </select>
           </div>
         </div>

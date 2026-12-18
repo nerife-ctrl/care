@@ -3,6 +3,8 @@
 import React, { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { submitContactMessage } from '@/actions/contact';
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 interface CareiQuoteSectionProps {
   prefilledSubject?: string;
@@ -10,19 +12,15 @@ interface CareiQuoteSectionProps {
   standalone?: boolean;
 }
 
-const CUSTOM_OPTIONS = [
-  'Isolation thermique & doublage bois',
-  'Pack électrique complet 230V / LED',
-  'Découpes baies vitrées & portes',
-  'Peinture extérieure RAL sur mesure',
-  'Livraison camion-grue partout en France',
-];
-
 export default function CareiQuoteSection({
   prefilledSubject = '',
   prefilledDetails = '',
   standalone = false,
 }: CareiQuoteSectionProps) {
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
+  const q = dict.quoteSection;
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -49,10 +47,10 @@ export default function CareiQuoteSection({
     formData.set('name', name);
     formData.set('email', email);
     formData.set('phone', phone);
-    formData.set('subject', subject || 'Demande de devis CAREI CONTAINERS');
+    formData.set('subject', subject || q.defaultSubject);
     formData.set(
       'message',
-      postalCode ? `Code postal / Ville de livraison : ${postalCode}\n\n${message}` : message
+      postalCode ? `${q.postalNotePrefix} ${postalCode}\n\n${message}` : message
     );
 
     startTransition(async () => {
@@ -62,9 +60,7 @@ export default function CareiQuoteSection({
       } else {
         setFeedback({
           type: 'success',
-          text:
-            res?.message ||
-            'Votre demande de devis a bien été envoyée ! Un conseiller CAREI vous contactera sous 24h.',
+          text: res?.message || q.defaultSuccess,
         });
         setName('');
         setEmail('');
@@ -88,38 +84,37 @@ export default function CareiQuoteSection({
           <div className="lg:col-span-5 space-y-6">
             <div>
               {standalone && (
-                <nav aria-label="Fil d'Ariane" className="mb-4 flex items-center gap-2 text-xs text-slate-400">
-                  <Link href="/" className="hover:text-white transition">
-                    Accueil
+                <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-slate-400">
+                  <Link href={localizePath('/', locale)} className="hover:text-white transition">
+                    {q.breadcrumbHome}
                   </Link>
                   <span>/</span>
-                  <span className="text-orange-300 font-semibold">Demander un devis</span>
+                  <span className="text-orange-300 font-semibold">{q.breadcrumbQuote}</span>
                 </nav>
               )}
               <span className="text-xs font-extrabold tracking-[0.2em] uppercase text-[#FB923C]">
-                Devis express sous 24h
+                {q.eyebrow}
               </span>
               {standalone ? (
                 <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
-                  Un projet spécifique ou une livraison à chiffrer ?
+                  {q.title}
                 </h1>
               ) : (
                 <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
-                  Un projet spécifique ou une livraison à chiffrer ?
+                  {q.title}
                 </h2>
               )}
               <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed">
-                Indiquez le modèle souhaité et votre commune de livraison : notre équipe basée à
-                Nice vous adresse un devis complet incluant le transport par camion-grue.
+                {q.subtitle}
               </p>
             </div>
 
             <div className="rounded-2xl bg-white/5 border border-white/10 p-5 space-y-3">
               <p className="text-xs font-bold uppercase tracking-wider text-orange-300">
-                Aménagements sur mesure en atelier
+                {q.customOptionsTitle}
               </p>
               <ul className="space-y-2">
-                {CUSTOM_OPTIONS.map((opt) => (
+                {q.customOptions.map((opt) => (
                   <li key={opt} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200">
                     <svg className="w-4 h-4 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
@@ -146,7 +141,7 @@ export default function CareiQuoteSection({
                   </svg>
                 </span>
                 <div>
-                  <span className="text-[11px] text-slate-400 block">Ligne directe conseiller</span>
+                  <span className="text-[11px] text-slate-400 block">{q.advisorPhoneLabel}</span>
                   <span className="font-bold text-white">+33 7 54 01 40 68</span>
                 </div>
               </a>
@@ -166,7 +161,7 @@ export default function CareiQuoteSection({
                   </svg>
                 </span>
                 <div>
-                  <span className="text-[11px] text-slate-400 block">E-mail commercial</span>
+                  <span className="text-[11px] text-slate-400 block">{q.commercialEmailLabel}</span>
                   <span className="font-bold text-white">contact@careicontainers.com</span>
                 </div>
               </a>
@@ -181,17 +176,17 @@ export default function CareiQuoteSection({
             >
               <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <h3 className="font-display text-xl font-extrabold text-[#0B1120]">
-                  Recevoir un devis personnalisé
+                  {q.formTitle}
                 </h3>
                 <span className="rounded-full bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-bold">
-                  Sans engagement
+                  {q.noCommitmentBadge}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="quote-name" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Nom / Société *
+                    {q.nameLabel}
                   </label>
                   <input
                     id="quote-name"
@@ -199,13 +194,13 @@ export default function CareiQuoteSection({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Jean Dupont / SAS Dupont"
+                    placeholder={q.namePlaceholder}
                     className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
                   />
                 </div>
                 <div>
                   <label htmlFor="quote-email" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Adresse e-mail *
+                    {q.emailLabel}
                   </label>
                   <input
                     id="quote-email"
@@ -213,7 +208,7 @@ export default function CareiQuoteSection({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="vous@entreprise.fr"
+                    placeholder={q.emailPlaceholder}
                     className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
                   />
                 </div>
@@ -222,27 +217,27 @@ export default function CareiQuoteSection({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="quote-phone" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Téléphone
+                    {q.phoneLabel}
                   </label>
                   <input
                     id="quote-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="06 12 34 56 78"
+                    placeholder={q.phonePlaceholder}
                     className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
                   />
                 </div>
                 <div>
                   <label htmlFor="quote-postal" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Code postal / Ville de livraison
+                    {q.postalLabel}
                   </label>
                   <input
                     id="quote-postal"
                     type="text"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
-                    placeholder="06000 Nice"
+                    placeholder={q.postalPlaceholder}
                     className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
                   />
                 </div>
@@ -250,21 +245,21 @@ export default function CareiQuoteSection({
 
               <div>
                 <label htmlFor="quote-subject" className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Produit ou format souhaité
+                  {q.subjectLabel}
                 </label>
                 <input
                   id="quote-subject"
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Ex: Conteneur 20 pieds One Trip Isolé, Van Cheval Liberté..."
+                  placeholder={q.subjectPlaceholder}
                   className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
                 />
               </div>
 
               <div>
                 <label htmlFor="quote-message" className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Précisions sur votre besoin *
+                  {q.detailsLabel}
                 </label>
                 <textarea
                   id="quote-message"
@@ -272,7 +267,7 @@ export default function CareiQuoteSection({
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Quantité, état (neuf, 1er voyage, occasion), besoin de déchargement camion-grue ou d'aménagement..."
+                  placeholder={q.detailsPlaceholder}
                   className="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition resize-y"
                 />
               </div>
@@ -292,9 +287,9 @@ export default function CareiQuoteSection({
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full rounded-xl bg-[#EA580C] hover:bg-[#C2410C] disabled:opacity-60 text-white font-bold text-sm py-3.5 px-6 shadow-md shadow-orange-600/20 transition flex items-center justify-center gap-2"
+                className="w-full rounded-xl bg-[#EA580C] hover:bg-[#C2410C] disabled:opacity-60 text-white font-bold text-sm py-3.5 px-6 shadow-md shadow-orange-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>{isPending ? 'Envoi en cours...' : 'Envoyer ma demande de devis'}</span>
+                <span>{isPending ? q.submittingBtn : q.submitBtn}</span>
                 {!isPending && (
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />

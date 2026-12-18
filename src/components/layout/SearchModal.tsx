@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { searchProducts } from '@/actions/public';
 import Price from '@/components/Price';
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -13,33 +15,20 @@ interface SearchModalProps {
   placeholder?: string;
 }
 
-const QUICK_SUGGESTIONS = [
-  'Conteneur 20 pieds',
-  'High Cube',
-  'Conteneur frigorifique',
-  'Bungalow',
-  'Remorque Debon',
-  'Van Cheval Liberté',
-];
-
-const QUICK_CATEGORIES = [
-  { label: 'Conteneurs Maritimes', href: '/shop?category=conteneur-maritime' },
-  { label: 'Bungalows & Modulaires', href: '/shop?category=bungalow' },
-  { label: 'Remorques & Vans', href: '/shop?category=remorque-cheval' },
-];
-
 export default function SearchModal({
   isOpen,
   onClose,
-  placeholder = "Rechercher un conteneur 20', bungalow, remorque...",
+  placeholder,
 }: SearchModalProps) {
   const router = useRouter();
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
+  const sm = dict.searchModal;
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  // Lock body scroll & focus input on open; support Escape key
   useEffect(() => {
     if (!isOpen) return;
 
@@ -64,7 +53,6 @@ export default function SearchModal({
     };
   }, [isOpen, onClose]);
 
-  // Debounced AJAX search
   useEffect(() => {
     if (!isOpen) return;
     const trimmed = query.trim();
@@ -107,7 +95,7 @@ export default function SearchModal({
     e.preventDefault();
     if (!trimmedQuery) return;
     onClose();
-    router.push(`/search?q=${encodeURIComponent(trimmedQuery)}`);
+    router.push(localizePath(`/search?q=${encodeURIComponent(trimmedQuery)}`, locale));
   };
 
   return (
@@ -116,7 +104,7 @@ export default function SearchModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Recherche dans le catalogue"
+      aria-label={sm.dialogAria}
     >
       <div
         className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
@@ -151,7 +139,7 @@ export default function SearchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={placeholder}
+            placeholder={placeholder || dict.header.searchPlaceholder}
             className="flex-1 h-full bg-transparent text-sm sm:text-base text-slate-900 placeholder:text-slate-400 outline-none"
           />
 
@@ -162,17 +150,17 @@ export default function SearchModal({
                 setQuery('');
                 inputRef.current?.focus();
               }}
-              aria-label="Effacer la recherche"
+              aria-label={sm.clearBtn}
               className="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-md hover:bg-slate-100 transition cursor-pointer"
             >
-              Effacer
+              {sm.clearBtn}
             </button>
           )}
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer la fenêtre de recherche"
+            aria-label={sm.closeAria}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer shrink-0"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -186,10 +174,10 @@ export default function SearchModal({
           <div className="p-5 sm:p-6 space-y-6 bg-slate-50/50">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                Recherches fréquentes
+                {sm.frequentSearchesLabel}
               </p>
               <div className="flex flex-wrap gap-2">
-                {QUICK_SUGGESTIONS.map((term) => (
+                {sm.quickSuggestions.map((term) => (
                   <button
                     key={term}
                     type="button"
@@ -207,13 +195,13 @@ export default function SearchModal({
 
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                Accès direct aux gammes
+                {sm.directRangesLabel}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {QUICK_CATEGORIES.map((cat) => (
+                {sm.quickCategories.map((cat) => (
                   <Link
                     key={cat.href}
-                    href={cat.href}
+                    href={localizePath(cat.href, locale)}
                     onClick={onClose}
                     className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#EA580C] hover:bg-orange-50/40 text-xs font-bold text-slate-800 transition"
                   >
@@ -226,7 +214,7 @@ export default function SearchModal({
           </div>
         ) : isSearching && results.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-500">
-            Recherche de produits pour &laquo;&nbsp;{trimmedQuery}&nbsp;&raquo;...
+            {sm.searchingFor} &laquo;&nbsp;{trimmedQuery}&nbsp;&raquo;...
           </div>
         ) : results.length > 0 ? (
           <ul className="max-h-[55vh] overflow-y-auto divide-y divide-slate-100">
@@ -241,7 +229,7 @@ export default function SearchModal({
               return (
                 <li key={product.id}>
                   <Link
-                    href={`/produkt/${product.slug}`}
+                    href={localizePath(`/produkt/${product.slug}`, locale)}
                     onClick={onClose}
                     className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50 transition group"
                   >
@@ -283,13 +271,13 @@ export default function SearchModal({
                             className="text-[#EA580C] font-bold text-sm"
                           />
                         ) : (
-                          <span className="text-xs font-bold text-slate-600">Sur devis</span>
+                          <span className="text-xs font-bold text-slate-600">{sm.onQuote}</span>
                         )}
                       </div>
                     </div>
 
                     <span className="text-xs font-semibold text-slate-400 group-hover:text-[#EA580C] transition shrink-0">
-                      Voir &rarr;
+                      {sm.viewItem} &rarr;
                     </span>
                   </Link>
                 </li>
@@ -299,25 +287,25 @@ export default function SearchModal({
         ) : (
           <div className="p-8 text-center space-y-3">
             <p className="text-sm font-semibold text-slate-800">
-              Aucun produit trouvé pour &laquo;&nbsp;{trimmedQuery}&nbsp;&raquo;.
+              {sm.noResultsTitle} &laquo;&nbsp;{trimmedQuery}&nbsp;&raquo;.
             </p>
             <p className="text-xs text-slate-500">
-              Explorez tout notre catalogue ou demandez-nous une recherche personnalisée sur parc.
+              {sm.noResultsSubtitle}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
               <Link
-                href="/shop"
+                href={localizePath('/shop', locale)}
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl border border-slate-200 hover:border-slate-300 text-xs font-bold text-slate-800 transition"
               >
-                Voir tout le catalogue
+                {sm.viewCatalog}
               </Link>
               <Link
-                href={`/demander-un-devis?subject=${encodeURIComponent(`Recherche : ${trimmedQuery}`)}`}
+                href={localizePath(`/demander-un-devis?subject=${encodeURIComponent(trimmedQuery)}`, locale)}
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold transition"
               >
-                Demander un devis
+                {sm.requestQuote}
               </Link>
             </div>
           </div>
@@ -328,17 +316,17 @@ export default function SearchModal({
           <div>
             {trimmedQuery ? (
               <Link
-                href={`/search?q=${encodeURIComponent(trimmedQuery)}`}
+                href={localizePath(`/search?q=${encodeURIComponent(trimmedQuery)}`, locale)}
                 onClick={onClose}
                 className="font-bold text-[#EA580C] hover:underline"
               >
-                Voir tous les résultats pour &laquo;&nbsp;{trimmedQuery}&nbsp;&raquo; &rarr;
+                {sm.viewAllResults} &laquo;&nbsp;{trimmedQuery}&nbsp;&raquo; &rarr;
               </Link>
             ) : (
-              <span>Tapez au moins 2 caractères pour rechercher en direct</span>
+              <span>{sm.minCharsHint}</span>
             )}
           </div>
-          <span className="hidden sm:inline font-medium text-slate-400">Échap pour fermer</span>
+          <span className="hidden sm:inline font-medium text-slate-400">{sm.escHint}</span>
         </div>
       </div>
     </div>

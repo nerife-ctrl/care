@@ -4,9 +4,12 @@ import ShopFilters from '@/components/shop/ShopFilters';
 import ShopSort from '@/components/shop/ShopSort';
 import ShopPagination from '@/components/shop/ShopPagination';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getCachedShopFilterMetadata } from '@/lib/cache';
 import { getCachedAllCategories } from '@/lib/categories';
+import { SITE_URL } from '@/lib/site';
+import { buildHreflangAlternates, localizePath, normalizeLocale } from '@/i18n/config';
+import { getCareiDictionary } from '@/i18n/dictionaries';
 
 const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
@@ -18,7 +21,9 @@ export async function generateMetadata({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
-  const params = await searchParams;
+  const [params, rawLocale] = await Promise.all([searchParams, getLocale()]);
+  const locale = normalizeLocale(rawLocale);
+  const dict = await getCareiDictionary(locale);
   const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
   // Extract category
@@ -34,21 +39,26 @@ export async function generateMetadata({
     );
 
     if (category) {
+      const shopPath = `/shop?category=${category.slug}`;
       return {
         title: category.metaTitle ? category.metaTitle : `${category.name} | ${storeName}`,
-        description: category.metaDescription || `Commandez ${category.name} au meilleur prix chez ${storeName}.`,
+        description:
+          category.metaDescription ||
+          dict.seo.shopCategoryDescription.replace('{category}', category.name),
         alternates: {
-          canonical: `/shop?category=${category.slug}`,
+          canonical: `${SITE_URL}${localizePath(shopPath, locale)}`,
+          languages: buildHreflangAlternates(SITE_URL, shopPath),
         },
       };
     }
   }
 
   return {
-    title: `Catalogue | ${storeName}`,
-    description: 'Découvrez notre catalogue complet de conteneurs maritimes, frigorifiques, isolés, modulaires et remorques.',
+    title: `${dict.seo.shopTitle} | ${storeName}`,
+    description: dict.seo.shopDescription,
     alternates: {
-      canonical: '/shop',
+      canonical: `${SITE_URL}${localizePath('/shop', locale)}`,
+      languages: buildHreflangAlternates(SITE_URL, '/shop'),
     },
   };
 }

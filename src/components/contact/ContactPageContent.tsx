@@ -1,18 +1,16 @@
+'use client';
+
 import Link from 'next/link';
 import ContactForm from './ContactForm';
 import CareiLogo from '@/components/brand/CareiLogo';
-
-const OPENING_HOURS = [
-  { day: 'Lundi', hours: '9h00 – 18h00', open: true },
-  { day: 'Mardi', hours: '9h00 – 18h00', open: true },
-  { day: 'Mercredi', hours: '9h00 – 18h00', open: true },
-  { day: 'Jeudi', hours: '9h00 – 18h00', open: true },
-  { day: 'Vendredi', hours: '9h00 – 18h00', open: true },
-  { day: 'Samedi', hours: '9h00 – 12h00', open: true },
-  { day: 'Dimanche', hours: 'Fermé', open: false },
-];
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 export default function ContactPageContent() {
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
+  const c = dict.contact;
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
       {/* Dark Architectural Hero Banner */}
@@ -20,16 +18,13 @@ export default function ContactPageContent() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-[11px] font-bold tracking-[0.18em] uppercase text-orange-300">
             <span className="h-2 w-2 rounded-full bg-[#EA580C]" />
-            <span>CONTACT &amp; DEVIS • NICE, FRANCE</span>
+            <span>{c.badge}</span>
           </span>
           <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white mt-4">
-            Contactez-nous
+            {c.title}
           </h1>
           <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
-            <strong className="text-white">CAREI CONTAINERS</strong> est spécialisé depuis 2021 dans la
-            vente et la location de conteneurs maritimes, offshores, réfrigérés, isolés, bungalows
-            modulaires, tiny homes ainsi que de remorques et vans chevaux. Notre équipe basée à Nice
-            accompagne professionnels et particuliers partout en France et en Europe.
+            <strong className="text-white">{c.introStrong}</strong> {c.introText}
           </p>
         </div>
       </section>
@@ -57,7 +52,7 @@ export default function ContactPageContent() {
                     </svg>
                   </span>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Adresse</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{c.addressLabel}</p>
                     <p className="text-sm font-semibold text-[#0B1120] mt-0.5">
                       20 Rue Lamartine, 06000 Nice, France
                     </p>
@@ -71,7 +66,7 @@ export default function ContactPageContent() {
                     </svg>
                   </span>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Téléphone direct</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{c.phoneLabel}</p>
                     <a
                       href="tel:+33754014068"
                       className="font-display text-xl sm:text-2xl font-extrabold text-[#EA580C] hover:text-[#C2410C] transition mt-0.5 inline-block tabular-nums"
@@ -88,7 +83,7 @@ export default function ContactPageContent() {
                     </svg>
                   </span>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">E-mail commercial</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{c.emailLabel}</p>
                     <a
                       href="mailto:contact@careicontainers.com"
                       className="text-sm font-bold text-[#0B1120] hover:text-[#EA580C] transition mt-0.5 inline-block break-all"
@@ -103,10 +98,10 @@ export default function ContactPageContent() {
             {/* Opening Hours Card */}
             <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs">
               <h2 className="font-display text-lg font-extrabold text-[#0B1120] mb-4">
-                Heures d&apos;ouverture
+                {c.hoursTitle}
               </h2>
               <dl className="divide-y divide-slate-100 text-xs sm:text-sm">
-                {OPENING_HOURS.map((row) => (
+                {c.hours.map((row) => (
                   <div key={row.day} className="py-2 flex items-center justify-between gap-4">
                     <dt className="font-semibold text-slate-600">{row.day}</dt>
                     <dd
@@ -121,26 +116,22 @@ export default function ContactPageContent() {
               </dl>
             </div>
 
-            {/* RGPD Protection Summary */}
+            {/* GDPR Protection Summary */}
             <div className="rounded-2xl bg-white border border-slate-200 p-6 text-xs text-slate-600 leading-relaxed space-y-2">
-              <h3 className="text-sm font-bold text-[#0B1120]">
-                Protection de vos données (RGPD)
-              </h3>
+              <h3 className="text-sm font-bold text-[#0B1120]">{c.gdprTitle}</h3>
               <p>
-                Les informations saisies sont exclusivement utilisées par{' '}
-                <strong className="text-[#0B1120]">CAREI CONTAINERS</strong> pour traiter votre
-                demande de devis ou d&apos;information. Conformément au RGPD, vous disposez d&apos;un
-                droit d&apos;accès, de rectification et de suppression en écrivant à{' '}
+                {c.gdprTextBefore}{' '}
+                <strong className="text-[#0B1120]">CAREI CONTAINERS</strong> {c.gdprTextAfter}{' '}
                 <a href="mailto:contact@careicontainers.com" className="text-[#EA580C] font-semibold hover:underline">
                   contact@careicontainers.com
                 </a>
                 .
               </p>
               <Link
-                href="/politique-de-confidentialite"
+                href={localizePath('/politique-de-confidentialite', locale)}
                 className="inline-block font-bold text-[#0B1120] hover:text-[#EA580C] transition"
               >
-                Consulter la politique de confidentialité &rarr;
+                {c.privacyLink} &rarr;
               </Link>
             </div>
           </div>
@@ -151,14 +142,12 @@ export default function ContactPageContent() {
               <div className="mb-6 pb-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0B1120]">
-                    Envoyez-nous votre demande
+                    {c.formCardTitle}
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                    Réponse personnalisée sous 24h ouvrées avec chiffrage livraison camion-grue.
-                  </p>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-1">{c.formCardSubtitle}</p>
                 </div>
                 <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1 text-xs font-bold">
-                  Devis gratuit
+                  {c.freeQuoteBadge}
                 </span>
               </div>
 
@@ -166,45 +155,35 @@ export default function ContactPageContent() {
             </div>
 
             <div className="rounded-2xl bg-slate-100 border border-slate-200/80 p-5 sm:p-6 text-xs sm:text-sm text-slate-600 leading-relaxed">
-              N&apos;hésitez pas à nous contacter pour obtenir des précisions techniques sur nos
-              conteneurs maritimes, isolés, frigorifiques, offshores, nos bungalows modulaires, tiny
-              homes et nos remorques &amp; vans chevaux, ainsi que sur nos options de financement et
-              d&apos;aménagement sur mesure. Merci de faire confiance à{' '}
-              <strong className="text-[#0B1120]">CAREI CONTAINERS</strong>.
+              {c.noteTextBefore}{' '}
+              <strong className="text-[#0B1120]">CAREI CONTAINERS</strong>
+              {c.noteTextAfter}
             </div>
           </div>
         </div>
 
         {/* Bottom 4-Pillar Info Strip */}
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">Siège social</p>
-            <p className="font-display text-base font-extrabold text-[#0B1120] mt-1">
-              20 Rue Lamartine, 06000 Nice
-            </p>
-            <p className="text-xs text-slate-500 mt-1">France • Livraison Europe</p>
-          </div>
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">Téléphone</p>
-            <a href="tel:+33754014068" className="font-display text-base font-extrabold text-[#0B1120] hover:text-[#EA580C] transition mt-1 block tabular-nums">
-              +33 7 54 01 40 68
-            </a>
-            <p className="text-xs text-slate-500 mt-1">Lun–Ven 9h–18h • Sam 9h–12h</p>
-          </div>
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">E-mail</p>
-            <a href="mailto:contact@careicontainers.com" className="font-display text-base font-extrabold text-[#0B1120] hover:text-[#EA580C] transition mt-1 block break-all">
-              contact@careicontainers.com
-            </a>
-            <p className="text-xs text-slate-500 mt-1">Réponse sous 24h ouvrées</p>
-          </div>
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">Identification</p>
-            <p className="font-display text-base font-extrabold text-[#0B1120] mt-1 tabular-nums">
-              SIRET 850 696 691 00029
-            </p>
-            <p className="text-xs text-slate-500 mt-1">CAREI CONTAINERS • Depuis 2021</p>
-          </div>
+          {c.pillars.map((pillar) => (
+            <div key={pillar.eyebrow} className="rounded-2xl bg-white border border-slate-200 p-5">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">
+                {pillar.eyebrow}
+              </p>
+              {pillar.href ? (
+                <a
+                  href={pillar.href}
+                  className="font-display text-base font-extrabold text-[#0B1120] hover:text-[#EA580C] transition mt-1 block break-all tabular-nums"
+                >
+                  {pillar.value}
+                </a>
+              ) : (
+                <p className="font-display text-base font-extrabold text-[#0B1120] mt-1 tabular-nums">
+                  {pillar.value}
+                </p>
+              )}
+              <p className="text-xs text-slate-500 mt-1">{pillar.subtitle}</p>
+            </div>
+          ))}
         </div>
       </main>
     </div>

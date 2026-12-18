@@ -18,6 +18,8 @@ import {
   type CareiReviewItem,
   type CareiSizeSpec,
 } from '@/lib/careiCatalog';
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 interface CareiLandingClientProps {
   catalogItems: CareiCatalogItem[];
@@ -37,6 +39,9 @@ export default function CareiLandingClient({
   totalUnitsCount,
 }: CareiLandingClientProps) {
   const router = useRouter();
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
+
   const [conditionFilter, setConditionFilter] = useState<HeroConditionFilter>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | CareiCategorySlug>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -113,18 +118,36 @@ export default function CareiLandingClient({
   };
 
   const handleRequestItemQuote = (item: CareiCatalogItem) => {
-    const subject = `Devis pour : ${item.title}`;
-    const details = `Bonjour,\nJe souhaite recevoir un devis (avec option livraison) pour :\n- Modèle : ${item.title}\n- Catégorie : ${item.categoryName}\n- État : ${item.condition}${item.year ? ` (${item.year})` : ''}\n- Tarif affiché : ${item.price > 0 ? `${formatEuro(item.price)} HT` : 'Sur devis'}`;
+    const q = dict.quoteSection;
+    const locCategory = dict.categories[item.categorySlug]?.name || item.categoryName;
+    const locCondition = dict.catalog.conditionLabels[item.condition] || item.condition;
+    const subject = `${q.prefillItemPrefix} ${item.title}`;
+    const details = q.prefillItemBody
+      .replace('{title}', item.title)
+      .replace('{category}', locCategory)
+      .replace('{condition}', locCondition)
+      .replace('{year}', item.year ? ` (${item.year})` : '')
+      .replace('{price}', item.price > 0 ? `${formatEuro(item.price)}` : dict.catalog.onQuote);
+
     const params = new URLSearchParams({ subject, details });
-    router.push(`/demander-un-devis?${params.toString()}`);
+    router.push(localizePath(`/demander-un-devis?${params.toString()}`, locale));
   };
 
   const handleRequestSizeQuote = (spec: CareiSizeSpec) => {
-    const subject = `Devis conteneur format ${spec.label}`;
-    const details = `Bonjour,\nJe souhaite recevoir un devis pour un conteneur format ${spec.label} (${spec.extDimensions}, ${spec.surfaceM2} / ${spec.volumeM3}) avec livraison.`;
+    const q = dict.quoteSection;
+    const locSpec = dict.sizeComparator.specs[spec.id];
+    const subject = `${q.prefillSizePrefix} ${locSpec.label}`;
+    const details = q.prefillSizeBody
+      .replace('{label}', locSpec.label)
+      .replace('{dims}', spec.extDimensions)
+      .replace('{surface}', spec.surfaceM2)
+      .replace('{volume}', spec.volumeM3);
+
     const params = new URLSearchParams({ subject, details });
-    router.push(`/demander-un-devis?${params.toString()}`);
+    router.push(localizePath(`/demander-un-devis?${params.toString()}`, locale));
   };
+
+  const banner = dict.landingQuoteBanner;
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -179,28 +202,28 @@ export default function CareiLandingClient({
 
       <section
         id="devis-express"
-        className="py-14 sm:py-16 bg-[#0B1120] text-white border-t border-slate-800/80 scroll-mt-24"
+        className="py-10 sm:py-16 bg-[#0B1120] text-white border-t border-slate-800/80 scroll-mt-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-slate-900/90 border border-slate-800 p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-2xl">
-            <div className="max-w-2xl space-y-3">
+          <div className="rounded-2xl sm:rounded-3xl bg-slate-900/90 border border-slate-800 p-5 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8 shadow-2xl">
+            <div className="max-w-2xl space-y-2.5 sm:space-y-3">
               <span className="text-xs font-extrabold tracking-[0.2em] uppercase text-[#FB923C]">
-                Devis express sous 24h
+                {banner.eyebrow}
               </span>
               <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
-                Un projet spécifique ou une livraison camion-grue à chiffrer ?
+                {banner.title}
               </h2>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Indiquez le format souhaité, vos aménagements sur mesure et votre commune de livraison : notre équipe basée à Nice vous répond sous 24h.
+              <p className="text-xs sm:text-base text-slate-300 leading-relaxed">
+                {banner.subtitle}
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <Link
-                href="/demander-un-devis"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-sm px-6 py-4 shadow-lg shadow-orange-600/25 transition whitespace-nowrap"
+                href={localizePath('/demander-un-devis', locale)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-sm px-6 py-3.5 shadow-lg shadow-orange-600/25 transition whitespace-nowrap"
               >
-                <span>Demander un devis gratuit</span>
+                <span>{banner.ctaButton}</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>

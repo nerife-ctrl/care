@@ -1,6 +1,6 @@
 {
   "Frontend": {
-    "welcome": "Bienvenido a FRANK HAUSGERÄTE",
+    "welcome": "Bienvenido a CAREI CONTAINERS",
     "shop": "Comprar ahora",
     "cart": "Tu carrito"
   },
@@ -432,7 +432,7 @@
     "newsletter_placeholder": "Introduce tu correo...",
     "call_us": "Llámanos ahora",
     "email": "Correo",
-    "copyright": "© 2026 FRANK HAUSGERÄTE Todos los derechos reservados."
+    "copyright": "© 2026 CAREI CONTAINERS Todos los derechos reservados."
   },
   "Messages": {
     "success": "Acción exitosa",
@@ -571,7 +571,7 @@
     "logging_in": "Iniciando sesión..."
   },
   "AdminLayout": {
-    "title": "FRANK HAUSGERÄTE Admin",
+    "title": "CAREI CONTAINERS Admin",
     "dashboard": "Panel de control",
     "products": "Productos",
     "categories": "Categorías",

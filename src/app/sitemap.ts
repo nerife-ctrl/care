@@ -1,63 +1,39 @@
 import { MetadataRoute } from 'next';
 import { unstable_cache } from 'next/cache';
 import prisma from '@/lib/prisma';
-
 import { getContactSettings } from '@/actions/contactSettings';
-
 import { SITE_URL } from '@/lib/site';
 import { getCategoryCanonicalPath } from '@/lib/categories';
+import {
+  SUPPORTED_LOCALES,
+  buildHreflangAlternates,
+  localizePath,
+} from '@/i18n/config';
 
 export const revalidate = 3600;
 
+interface BaseSitemapItem {
+  path: string;
+  lastModified: Date;
+  changeFrequency: 'daily' | 'weekly' | 'monthly';
+  priority: number;
+}
+
 const getCachedSitemapEntries = unstable_cache(
   async (): Promise<MetadataRoute.Sitemap> => {
-    const baseUrl = SITE_URL;
+    const baseUrl = SITE_URL.replace(/\/$/, '');
     const contactSettings = await getContactSettings();
 
-    // 1. Pages statiques
-    const staticPages = [
-      {
-        url: `${baseUrl}`,
-        lastModified: new Date(),
-        changeFrequency: 'daily' as const,
-        priority: 1.0,
-      },
-      {
-        url: `${baseUrl}/shop`,
-        lastModified: new Date(),
-        changeFrequency: 'daily' as const,
-        priority: 0.9,
-      },
-      {
-        url: `${baseUrl}/blog`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly' as const,
-        priority: 0.8,
-      },
-      {
-        url: `${baseUrl}/${contactSettings.slug}`,
-        lastModified: new Date(),
-        changeFrequency: 'monthly' as const,
-        priority: 0.5,
-      },
-      {
-        url: `${baseUrl}/sale`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly' as const,
-        priority: 0.8,
-      },
-      {
-        url: `${baseUrl}/new`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly' as const,
-        priority: 0.8,
-      },
-      {
-        url: `${baseUrl}/hot`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly' as const,
-        priority: 0.8,
-      }
+    const staticItems: BaseSitemapItem[] = [
+      { path: '/', lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
+      { path: '/shop', lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+      { path: '/demander-un-devis', lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+      { path: '/faq', lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+      { path: '/blog', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+      { path: `/${contactSettings.slug}`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
+      { path: '/sale', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+      { path: '/new', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+      { path: '/hot', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
     ];
 
     const [products, articles, categories, pages] = await Promise.all([
@@ -77,41 +53,67 @@ const getCachedSitemapEntries = unstable_cache(
       }),
     ]);
 
-    const productPages = products.map((product) => ({
-      url: `${baseUrl}/produkt/${product.slug}`,
+    const productItems: BaseSitemapItem[] = products.map((product) => ({
+      path: `/produkt/${product.slug}`,
       lastModified: product.updatedAt,
-      changeFrequency: 'weekly' as const,
+      changeFrequency: 'weekly',
       priority: 0.8,
     }));
 
-    const articlePages = articles.map((article) => ({
-      url: `${baseUrl}/blog/${article.slug}`,
+    const articleItems: BaseSitemapItem[] = articles.map((article) => ({
+      path: `/blog/${article.slug}`,
       lastModified: article.updatedAt,
-      changeFrequency: 'weekly' as const,
+      changeFrequency: 'weekly',
       priority: 0.7,
     }));
 
-    const categoryPages = await Promise.all(
+    const categoryItems: BaseSitemapItem[] = await Promise.all(
       categories
-        .filter(c => c.slug)
+        .filter((c) => c.slug)
         .map(async (category) => ({
-          url: `${baseUrl}${await getCategoryCanonicalPath(category as any, categories as any)}`,
+          path: await getCategoryCanonicalPath(category as any, categories as any),
           lastModified: new Date(),
           changeFrequency: 'weekly' as const,
           priority: 0.6,
         }))
     );
 
-    const cmsPages = pages.map((page) => ({
-      url: `${baseUrl}/${page.slug}`,
-      lastModified: page.updatedAt,
-      changeFrequency: 'monthly' as const,
-      priority: 0.5,
-    }));
+    const cmsItems: BaseSitemapItem[] = pages
+      .filter((page) => page.slug !== 'demander-un-devis' && page.slug !== 'faq')
+      .map((page) => ({
+        path: `/${page.slug}`,
+        lastModified: page.updatedAt,
+        changeFrequency: 'monthly',
+        priority: 0.5,
+      }));
 
-    return [...staticPages, ...productPages, ...articlePages, ...categoryPages, ...cmsPages];
+    const allItems = [
+      ...staticItems,
+      ...productItems,
+      ...articleItems,
+      ...categoryItems,
+      ...cmsItems,
+    ];
+
+    const localizedEntries: MetadataRoute.Sitemap = [];
+    for (const item of allItems) {
+      const languages = buildHreflangAlternates(baseUrl, item.path);
+      for (const locale of SUPPORTED_LOCALES) {
+        localizedEntries.push({
+          url: `${baseUrl}${localizePath(item.path, locale)}`,
+          lastModified: item.lastModified,
+          changeFrequency: item.changeFrequency,
+          priority: item.priority,
+          alternates: {
+            languages,
+          },
+        });
+      }
+    }
+
+    return localizedEntries;
   },
-  ['public-sitemap-xml'],
+  ['public-sitemap-xml-i18n'],
   { tags: ['products', 'categories', 'articles', 'settings'], revalidate: 3600 }
 );
 

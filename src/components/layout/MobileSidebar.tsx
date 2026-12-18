@@ -1,10 +1,12 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useCartStore } from '@/store/cartStore';
 import CareiLogo from '@/components/brand/CareiLogo';
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 type MobileSidebarProps = {
   isOpen: boolean;
@@ -13,35 +15,26 @@ type MobileSidebarProps = {
   logoHeight?: string;
   aboutTitle?: string;
   aboutDesc?: string;
-  menuLinks?: Array<{ label: string, url: string }>;
+  menuLinks?: Array<{ label: string; url: string }>;
   contactAddress?: string;
   contactPhone?: string;
   contactEmail?: string;
   contactWebsite?: string;
-  categories?: Array<{ id: string, name: string, slug: string | null }>;
+  categories?: Array<{ id: string; name: string; slug: string | null }>;
 };
-
-const defaultCategories = [
-  { name: 'Conteneurs Maritimes', slug: 'conteneur-maritime', icon: '📦' },
-  { name: 'Conteneurs Isolés', slug: 'conteneur-isole', icon: '🧱' },
-  { name: 'Conteneurs Frigorifiques', slug: 'conteneur-refrigere', icon: '❄️' },
-  { name: 'Conteneurs Offshores', slug: 'conteneur-offshore', icon: '⚓' },
-  { name: 'Bungalows & Modulaires', slug: 'bungalow', icon: '🏠' },
-  { name: 'Remorques & Vans', slug: 'remorque-cheval', icon: '🐴' },
-  { name: 'Accessoires & Cadenas', slug: 'accessoires', icon: '🔒' },
-];
 
 export default function MobileSidebar({
   isOpen,
   onClose,
   logoImage,
-  logoHeight = '64',
   menuLinks = [],
   contactAddress = '',
   contactPhone = '',
   contactEmail = '',
   categories = [],
 }: MobileSidebarProps) {
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(true);
   const cartStore = useCartStore();
   const [mounted, setMounted] = useState(false);
@@ -50,7 +43,6 @@ export default function MobileSidebar({
     setMounted(true);
   }, []);
 
-  // Lock body scroll when sidebar is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -64,23 +56,37 @@ export default function MobileSidebar({
 
   if (!isOpen) return null;
 
-  const displayCategories = categories && categories.length > 0 ? categories : defaultCategories;
+  const localizedCategories = [
+    { name: dict.mobileSidebar.categories.maritime, slug: 'conteneur-maritime', icon: '📦' },
+    { name: dict.mobileSidebar.categories.insulated, slug: 'conteneur-isole', icon: '🧱' },
+    { name: dict.mobileSidebar.categories.reefer, slug: 'conteneur-refrigere', icon: '❄️' },
+    { name: dict.mobileSidebar.categories.offshore, slug: 'conteneur-offshore', icon: '⚓' },
+    { name: dict.mobileSidebar.categories.bungalow, slug: 'bungalow', icon: '🏠' },
+    { name: dict.mobileSidebar.categories.trailer, slug: 'remorque-cheval', icon: '🐴' },
+    { name: dict.mobileSidebar.categories.accessories, slug: 'accessoires', icon: '🔒' },
+  ];
 
-  // Filter out Home / Início from the rest of the desktop menu so it's not duplicated
+  // Prefer localized CAREI core categories unless admin passed a custom compact category list (< 10 items)
+  const displayCategories =
+    categories && categories.length > 0 && categories.length <= 10
+      ? categories
+      : localizedCategories;
+
   const isHomeLink = (url: string, label: string) => {
     const u = (url || '').trim().toLowerCase();
     const l = (label || '').trim().toLowerCase();
-    return u === '/' || l === 'início' || l === 'inicio' || l === 'home';
+    return u === '/' || l === 'accueil' || l === 'home';
   };
 
-  const otherDesktopLinks = (menuLinks || []).filter(link => !isHomeLink(link.url, link.label));
+  const otherDesktopLinks = (menuLinks || []).filter((link) => !isHomeLink(link.url, link.label));
 
-  // Check if contact items are defined (ignoring old dummy placeholders)
   const isDummyPlaceholder = (str?: string) => {
     if (!str) return true;
     const s = str.trim().toLowerCase();
     if (!s) return true;
-    if (s.includes('123 main') || s.includes('example.com') || s.includes('123 456') || s.includes('253 000')) return true;
+    if (s.includes('123 main') || s.includes('example.com') || s.includes('123 456') || s.includes('253 000')) {
+      return true;
+    }
     return false;
   };
 
@@ -100,17 +106,16 @@ export default function MobileSidebar({
 
       {/* Sidebar Panel */}
       <div className="relative w-[86%] max-w-sm bg-white h-full shadow-2xl flex flex-col overflow-y-auto animate-in slide-in-from-left duration-300 z-10">
-
         {/* Top Header: Logo + Close Button */}
         <div className="p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50/70">
-          <Link href="/" onClick={onClose} className="block">
+          <Link href={localizePath('/', locale)} onClick={onClose} className="block">
             <CareiLogo variant="dark" logoImage={logoImage} compact />
           </Link>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer le menu"
+            aria-label={dict.mobileSidebar.closeAria}
             className="w-9 h-9 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white hover:bg-stone-200 border border-stone-200 rounded-full transition-colors cursor-pointer"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -122,14 +127,14 @@ export default function MobileSidebar({
         {/* Quick User Utilities Row */}
         <div className="grid grid-cols-2 gap-2 p-3.5 bg-stone-100/80 border-b border-stone-200">
           <Link
-            href="/account"
+            href={localizePath('/account', locale)}
             onClick={onClose}
             className="flex items-center gap-2 p-2 bg-white rounded-xl border border-stone-200 text-xs font-bold text-stone-800 hover:border-[#EA580C] hover:text-[#EA580C] transition shadow-xs"
           >
             <svg className="w-4 h-4 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
-            <span className="truncate">Mon compte</span>
+            <span className="truncate">{dict.mobileSidebar.myAccount}</span>
           </Link>
 
           <button
@@ -144,7 +149,7 @@ export default function MobileSidebar({
               <svg className="w-4 h-4 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
-              <span>Panier</span>
+              <span>{dict.mobileSidebar.cart}</span>
             </span>
             {mounted && cartStore.getTotalItems() > 0 && (
               <span className="bg-[#EA580C] text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">
@@ -157,33 +162,39 @@ export default function MobileSidebar({
         {/* Dedicated Quote CTA */}
         <div className="px-3.5 pt-3.5">
           <Link
-            href="/demander-un-devis"
+            href={localizePath('/demander-un-devis', locale)}
             onClick={onClose}
             className="flex items-center justify-center gap-2 w-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm shadow-orange-600/20 transition"
           >
-            <span>Demander un devis</span>
+            <span>{dict.mobileSidebar.requestQuote}</span>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </Link>
         </div>
 
+        {/* Language Switcher inside Sidebar */}
+        <div className="px-3.5 pt-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2">
+            {dict.mobileSidebar.languageLabel}
+          </p>
+          <LanguageSwitcher variant="sidebar" />
+        </div>
+
         {/* Navigation Section */}
         <nav className="p-3.5 flex-1 overflow-y-auto">
           <ul className="space-y-1 pb-3">
-            {/* 1. Início */}
             <li>
               <Link
-                href="/"
+                href={localizePath('/', locale)}
                 onClick={onClose}
                 className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-800 hover:bg-orange-50 hover:text-[#EA580C] rounded-xl transition-colors"
               >
-                <span>Accueil</span>
+                <span>{dict.mobileSidebar.home}</span>
                 <span className="text-stone-400 text-xs">&rarr;</span>
               </Link>
             </li>
 
-            {/* 2. Categorias de Produtos Accordion */}
             <li>
               <button
                 type="button"
@@ -192,9 +203,14 @@ export default function MobileSidebar({
               >
                 <span className="flex items-center gap-2">
                   <span>📂</span>
-                  <span>Nos Gammes</span>
+                  <span>{dict.mobileSidebar.ourRanges}</span>
                 </span>
-                <svg className={`w-4 h-4 text-stone-500 transition-transform duration-200 ${isCategoriesOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className={`w-4 h-4 text-stone-500 transition-transform duration-200 ${isCategoriesOpen ? 'rotate-180' : ''}`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -204,7 +220,7 @@ export default function MobileSidebar({
                   {displayCategories.map((cat: any, idx: number) => (
                     <li key={cat.id || idx}>
                       <Link
-                        href={`/shop?category=${cat.slug || cat.id}`}
+                        href={localizePath(`/shop?category=${cat.slug || cat.id}`, locale)}
                         onClick={onClose}
                         className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-700 hover:text-[#EA580C] hover:bg-orange-50 rounded-lg transition-colors"
                       >
@@ -222,11 +238,10 @@ export default function MobileSidebar({
               )}
             </li>
 
-            {/* 3. The rest of the main menu defined for Desktop */}
             {otherDesktopLinks.map((link, idx) => (
               <li key={`desktop-menu-${idx}`}>
                 <Link
-                  href={link.url}
+                  href={localizePath(link.url, locale)}
                   onClick={onClose}
                   className="flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-stone-800 hover:bg-orange-50 hover:text-[#EA580C] rounded-xl transition-colors"
                 >
@@ -238,10 +253,12 @@ export default function MobileSidebar({
           </ul>
         </nav>
 
-        {/* Contact & Support Details at the bottom - ONLY DISPLAY WHAT IS DEFINED */}
+        {/* Contact & Support Details */}
         {hasAnyContact && (
           <div className="p-4 bg-stone-50 border-t border-stone-200 mt-auto text-xs space-y-2.5">
-            <p className="font-bold text-stone-900 uppercase tracking-wider text-[11px]">Service Client</p>
+            <p className="font-bold text-stone-900 uppercase tracking-wider text-[11px]">
+              {dict.mobileSidebar.customerService}
+            </p>
 
             {hasPhone && (
               <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className="flex items-center gap-2 text-stone-600 hover:text-[#EA580C] transition">

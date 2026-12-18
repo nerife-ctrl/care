@@ -1,6 +1,6 @@
 {
   "Frontend": {
-    "welcome": "Bem-vindo à FRANK HAUSGERÄTE",
+    "welcome": "Bem-vindo à CAREI CONTAINERS",
     "shop": "Comprar Agora",
     "cart": "O seu carrinho"
   },
@@ -432,7 +432,7 @@
     "newsletter_placeholder": "Introduce tu E-mail...",
     "call_us": "Llámanos ahora",
     "email": "E-mail",
-    "copyright": "© 2026 FRANK HAUSGERÄTE Todos os direitos reservados."
+    "copyright": "© 2026 CAREI CONTAINERS Todos os direitos reservados."
   },
   "Messages": {
     "success": "Acción exitosa",
@@ -571,7 +571,7 @@
     "logging_in": "Iniciando sesión..."
   },
   "AdminLayout": {
-    "title": "FRANK HAUSGERÄTE Admin",
+    "title": "CAREI CONTAINERS Admin",
     "dashboard": "Painel de Controlo",
     "products": "Produtos",
     "categories": "Categorias",
@@ -685,7 +685,7 @@
     "import_woo_btn": "Importar WooCommerce",
     "import_woo_title": "Importar do WooCommerce",
     "import_woo_desc": "Importe automaticamente produtos, categorias, encomendas e artigos de uma loja WordPress/WooCommerce existente.",
-    "import_woo_url": "URL da loja WooCommerce (ex: https://frankhausgeraete.de)",
+    "import_woo_url": "URL da loja WooCommerce (ex: https://careicontainers.com)",
     "import_woo_key": "Chave de Consumidor (ck_...)",
     "import_woo_secret": "Segredo de Consumidor (cs_...)",
     "import_woo_loading": "A importar dados, por favor aguarde...",

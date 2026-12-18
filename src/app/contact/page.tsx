@@ -1,15 +1,23 @@
 import { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
 import ContactPageContent from '@/components/contact/ContactPageContent';
 import { SITE_URL } from '@/lib/site';
+import { buildHreflangAlternates, localizePath, normalizeLocale } from '@/i18n/config';
+import { getCareiDictionary } from '@/i18n/dictionaries';
 
-export const metadata: Metadata = {
-  title: 'Contact & Devis | CAREI CONTAINERS',
-  description:
-    'Contactez CAREI CONTAINERS au 20 Rue Lamartine, 06000 Nice, par téléphone au +33 7 54 01 40 68 ou par e-mail sur contact@careicontainers.com pour vos conteneurs, bungalows et remorques.',
-  alternates: {
-    canonical: `${SITE_URL}/contact`,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = normalizeLocale(await getLocale());
+  const dict = await getCareiDictionary(locale);
+
+  return {
+    title: dict.seo.contactTitle,
+    description: dict.seo.contactDescription,
+    alternates: {
+      canonical: `${SITE_URL}${localizePath('/contact', locale)}`,
+      languages: buildHreflangAlternates(SITE_URL, '/contact'),
+    },
+  };
+}
 
 export default function ContactPage() {
   return <ContactPageContent />;

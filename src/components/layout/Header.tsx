@@ -12,9 +12,12 @@ const WishlistDrawer = dynamic(() => import('@/components/wishlist/WishlistDrawe
 const SearchModal = dynamic(() => import('@/components/layout/SearchModal'), { ssr: false });
 const MobileSidebar = dynamic(() => import('@/components/layout/MobileSidebar'), { ssr: false });
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
 import { getUserRole } from '@/actions/auth';
 import type { ServiceAddonProduct } from '@/lib/services';
 import CareiLogo from '@/components/brand/CareiLogo';
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 type HeaderProps = {
   announcement?: string;
@@ -51,33 +54,18 @@ type HeaderProps = {
   serviceAddons?: ServiceAddonProduct[];
 };
 
-const DEFAULT_CAREI_MENU = [
-  { label: 'Conteneurs', url: '/shop?category=conteneur-maritime' },
-  { label: 'Bungalows', url: '/shop?category=bungalow' },
-  { label: 'Remorques & Vans', url: '/shop?category=remorque-cheval' },
-  { label: 'FAQ', url: '/faq' },
-  { label: 'Contact', url: '/contact' },
-];
-
-const CONTENEUR_SUBMENU = [
-  { label: 'Conteneurs Maritimes', url: '/shop?category=conteneur-maritime' },
-  { label: 'Conteneurs Isolés', url: '/shop?category=conteneur-isole' },
-  { label: 'Conteneurs Frigorifiques', url: '/shop?category=conteneur-refrigere' },
-  { label: 'Conteneurs Offshores', url: '/shop?category=conteneur-offshore' },
-];
-
 export default function Header({
-  announcement = 'Livraison & déchargement camion-grue partout en France • Devis sous 24h',
+  announcement,
   logoImage = '',
-  menuLinks = DEFAULT_CAREI_MENU,
-  topBarLinks = [{ label: 'Suivi de commande', icon: 'truck', url: '/order-tracking' }],
+  menuLinks,
+  topBarLinks,
   topBarBgColor = '#0B1120',
   topBarTextColor = '#cbd5e1',
   categories = [],
-  searchPlaceholder = "Rechercher un conteneur 20', bungalow, remorque...",
-  mobileAboutTitle = 'À propos de CAREI CONTAINERS',
-  mobileAboutDesc = 'Vente de conteneurs maritimes, isolés, frigorifiques, bungalows modulaires et remorques partout en France depuis 2021.',
-  mobileMenuLinks = DEFAULT_CAREI_MENU,
+  searchPlaceholder,
+  mobileAboutTitle,
+  mobileAboutDesc,
+  mobileMenuLinks,
   mobileContactAddress = '20 Rue Lamartine, 06000 Nice, France',
   mobileContactPhone = '+33 7 54 01 40 68',
   mobileContactEmail = 'contact@careicontainers.com',
@@ -87,6 +75,8 @@ export default function Header({
   serviceAddons = [],
 }: HeaderProps) {
   const router = useRouter();
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
   const [mounted, setMounted] = useState(false);
   const cartStore = useCartStore();
   const wishlistStore = useWishlistStore();
@@ -122,11 +112,33 @@ export default function Header({
 
   const displayPhone = mobileContactPhone || '+33 7 54 01 40 68';
   const displayEmail = mobileContactEmail || 'contact@careicontainers.com';
-  const navItems = menuLinks && menuLinks.length > 0 ? menuLinks : DEFAULT_CAREI_MENU;
-  const cleanAnnouncement = (announcement || '').replace(
+
+  const defaultCareiMenu = [
+    { label: dict.header.nav.containers, url: '/shop?category=conteneur-maritime' },
+    { label: dict.header.nav.bungalows, url: '/shop?category=bungalow' },
+    { label: dict.header.nav.trailers, url: '/shop?category=remorque-cheval' },
+    { label: dict.header.nav.faq, url: '/faq' },
+    { label: dict.header.nav.contact, url: '/contact' },
+  ];
+
+  const containerSubmenu = [
+    { label: dict.header.containerSubmenu.maritime, url: '/shop?category=conteneur-maritime' },
+    { label: dict.header.containerSubmenu.insulated, url: '/shop?category=conteneur-isole' },
+    { label: dict.header.containerSubmenu.reefer, url: '/shop?category=conteneur-refrigere' },
+    { label: dict.header.containerSubmenu.offshore, url: '/shop?category=conteneur-offshore' },
+  ];
+
+  const navItems = menuLinks && menuLinks.length > 0 ? menuLinks : defaultCareiMenu;
+  const resolvedTopBarLinks =
+    topBarLinks && topBarLinks.length > 0
+      ? topBarLinks
+      : [{ label: dict.header.topBarTracking, icon: 'truck', url: '/order-tracking' }];
+
+  const cleanAnnouncement = (announcement || dict.header.announcement).replace(
     /^Stock permanent en France depuis 2021\s*[•|-]?\s*/i,
     ''
   );
+  const resolvedSearchPlaceholder = searchPlaceholder || dict.header.searchPlaceholder;
 
   return (
     <>
@@ -141,7 +153,7 @@ export default function Header({
               <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
               <span className="truncate font-medium tracking-wide">{cleanAnnouncement}</span>
             </div>
-            <div className="flex items-center gap-5 shrink-0">
+            <div className="flex items-center gap-4 lg:gap-5 shrink-0">
               <a
                 href={`tel:${displayPhone.replace(/\s+/g, '')}`}
                 className="flex items-center gap-1.5 hover:text-white transition font-medium"
@@ -170,29 +182,61 @@ export default function Header({
                 </svg>
                 <span>{displayEmail}</span>
               </a>
-              {topBarLinks &&
-                topBarLinks.length > 0 &&
-                topBarLinks
-                  .filter((link) => link && link.label && !link.url?.includes('store-locator'))
-                  .slice(0, 1)
-                  .map((link, idx) => (
-                    <Link
-                      key={idx}
-                      href={link.url}
-                      className="hidden xl:flex items-center gap-1.5 hover:text-white transition font-medium border-l border-slate-700 pl-4"
-                    >
-                      <span>{link.label}</span>
-                    </Link>
-                  ))}
+              {resolvedTopBarLinks
+                .filter((link) => link && link.label && !link.url?.includes('store-locator'))
+                .slice(0, 1)
+                .map((link, idx) => (
+                  <Link
+                    key={idx}
+                    href={localizePath(link.url, locale)}
+                    className="hidden xl:flex items-center gap-1.5 hover:text-white transition font-medium border-l border-slate-700 pl-4"
+                  >
+                    <span>{link.label}</span>
+                  </Link>
+                ))}
+              <LanguageSwitcher variant="topbar" />
             </div>
+          </div>
+        </div>
+
+        {/* Slim mobile quick-call & quote bar */}
+        <div
+          className="md:hidden bg-[#0B1120] text-slate-200 border-b border-slate-800/80 text-[11px]"
+          style={{ backgroundColor: topBarBgColor }}
+        >
+          <div className="px-3.5 h-8 flex items-center justify-between gap-2">
+            <a
+              href={`tel:${displayPhone.replace(/\s+/g, '')}`}
+              className="inline-flex items-center gap-1.5 font-semibold text-white truncate"
+            >
+              <svg className="w-3.5 h-3.5 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                />
+              </svg>
+              <span className="tabular-nums">{displayPhone}</span>
+            </a>
+            <Link
+              href={localizePath('/demander-un-devis', locale)}
+              className="font-bold text-[#FB923C] hover:text-white transition shrink-0 whitespace-nowrap"
+            >
+              {dict.header.requestQuote} &rarr;
+            </Link>
           </div>
         </div>
 
         {/* Sticky architectural main navbar */}
         <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
             {/* Brand Logo */}
-            <Link href="/" className="shrink-0 flex items-center" aria-label="CAREI CONTAINERS Accueil">
+            <Link
+              href={localizePath('/', locale)}
+              className="shrink-0 flex items-center"
+              aria-label={`CAREI CONTAINERS ${dict.mobileSidebar.home}`}
+            >
               <CareiLogo variant="dark" logoImage={logoImage} />
             </Link>
 
@@ -202,12 +246,13 @@ export default function Header({
               className="hidden lg:flex items-center gap-1 xl:gap-2 min-w-0"
             >
               {navItems.map((link, idx) => {
-                const isContainersLink = link.label.toLowerCase().includes('conteneur');
+                const isContainersLink = link.url.includes('conteneur-maritime') || idx === 0 && link.url.includes('/shop');
+                const href = localizePath(link.url, locale);
                 if (isContainersLink) {
                   return (
                     <div key={idx} className="relative group">
                       <Link
-                        href={link.url}
+                        href={href}
                         className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-[13.5px] font-semibold text-slate-700 hover:text-[#0B1120] hover:bg-slate-100/80 transition whitespace-nowrap"
                       >
                         <span>{link.label}</span>
@@ -223,10 +268,10 @@ export default function Header({
                       </Link>
                       <div className="hidden group-hover:block group-focus-within:block absolute left-0 top-full pt-2 w-60 z-50">
                         <div className="bg-white border border-slate-200 rounded-xl shadow-xl py-1.5">
-                          {CONTENEUR_SUBMENU.map((sub) => (
+                          {containerSubmenu.map((sub) => (
                             <Link
                               key={sub.url}
-                              href={sub.url}
+                              href={localizePath(sub.url, locale)}
                               className="flex items-center justify-between px-4 py-2 text-[13px] font-semibold text-slate-700 hover:text-[#EA580C] hover:bg-orange-50/60 transition"
                             >
                               <span>{sub.label}</span>
@@ -235,10 +280,10 @@ export default function Header({
                           ))}
                           <div className="border-t border-slate-100 my-1" />
                           <Link
-                            href="/shop"
+                            href={localizePath('/shop', locale)}
                             className="flex items-center justify-between px-4 py-2 text-[13px] font-bold text-[#0B1120] hover:text-[#EA580C] hover:bg-slate-50 transition"
                           >
-                            <span>Explorer tout le catalogue</span>
+                            <span>{dict.header.containerSubmenu.exploreAll}</span>
                             <span className="text-[#EA580C] text-xs">&rarr;</span>
                           </Link>
                         </div>
@@ -250,7 +295,7 @@ export default function Header({
                 return (
                   <Link
                     key={idx}
-                    href={link.url}
+                    href={href}
                     className="px-3 py-2 rounded-lg text-[13.5px] font-semibold text-slate-700 hover:text-[#0B1120] hover:bg-slate-100/80 transition whitespace-nowrap"
                   >
                     {link.label}
@@ -259,15 +304,20 @@ export default function Header({
               })}
             </nav>
 
-            {/* Right Actions: Search Modal Trigger, Account, Wishlist, Cart, Quote CTA */}
-            <div className="flex items-center gap-2 shrink-0">
-              {/* Search Modal Trigger (Desktop + Mobile) */}
+            {/* Right Actions: Mobile Language Switcher, Search Modal Trigger, Account, Wishlist, Cart, Quote CTA */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Mobile/Tablet language switcher (since top bar is hidden on < md) */}
+              <div className="md:hidden">
+                <LanguageSwitcher variant="navbar" />
+              </div>
+
+              {/* Search Modal Trigger */}
               <button
                 type="button"
                 onClick={() => setIsSearchModalOpen(true)}
-                aria-label="Rechercher dans le catalogue"
-                title="Rechercher"
-                className="flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-[#EA580C] hover:border-[#EA580C]/40 hover:bg-orange-50/40 transition cursor-pointer"
+                aria-label={dict.header.searchAria}
+                title={dict.header.searchAria}
+                className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-[#EA580C] hover:border-[#EA580C]/40 hover:bg-orange-50/40 transition cursor-pointer"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -284,14 +334,14 @@ export default function Header({
                 type="button"
                 onClick={() => {
                   if (actualUserRole) {
-                    router.push(actualUserRole === 'ADMIN' ? '/admin' : '/account');
+                    router.push(actualUserRole === 'ADMIN' ? '/admin' : localizePath('/account', locale));
                   } else {
                     setIsLoginModalOpen(true);
                   }
                 }}
                 className="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-[#0B1120] hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer"
-                title={actualUserRole === 'ADMIN' ? 'Administration' : 'Mon compte'}
-                aria-label="Mon compte"
+                title={actualUserRole === 'ADMIN' ? dict.header.adminTitle : dict.header.accountAria}
+                aria-label={dict.header.accountAria}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -308,8 +358,8 @@ export default function Header({
                 type="button"
                 onClick={() => wishlistStore.setIsOpen(true)}
                 className="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-[#0B1120] hover:border-slate-300 hover:bg-slate-50 transition relative cursor-pointer"
-                title="Favoris"
-                aria-label="Favoris"
+                title={dict.header.wishlistTitle}
+                aria-label={dict.header.wishlistTitle}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -330,9 +380,9 @@ export default function Header({
               <button
                 type="button"
                 onClick={() => cartStore.setIsOpen(true)}
-                className="flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-[#0B1120] hover:border-slate-300 hover:bg-slate-50 transition relative cursor-pointer"
-                title="Panier"
-                aria-label="Panier"
+                className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-[#0B1120] hover:border-slate-300 hover:bg-slate-50 transition relative cursor-pointer"
+                title={dict.header.cartTitle}
+                aria-label={dict.header.cartTitle}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -351,10 +401,10 @@ export default function Header({
 
               {/* Primary CTA: Demander un devis */}
               <Link
-                href="/demander-un-devis"
+                href={localizePath('/demander-un-devis', locale)}
                 className="hidden sm:inline-flex items-center gap-2 bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-[13px] font-bold px-4 py-2.5 rounded-xl shadow-sm shadow-orange-600/20 transition whitespace-nowrap"
               >
-                <span>Demander un devis</span>
+                <span>{dict.header.requestQuote}</span>
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
@@ -364,8 +414,8 @@ export default function Header({
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label="Menu"
-                className="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-800 hover:bg-slate-50 transition cursor-pointer"
+                aria-label={dict.header.openMenuAria}
+                className="lg:hidden flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-200 text-slate-800 hover:bg-slate-50 transition cursor-pointer"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -388,7 +438,7 @@ export default function Header({
         <SearchModal
           isOpen={isSearchModalOpen}
           onClose={() => setIsSearchModalOpen(false)}
-          placeholder={searchPlaceholder}
+          placeholder={resolvedSearchPlaceholder}
         />
 
         <MobileBottomNav

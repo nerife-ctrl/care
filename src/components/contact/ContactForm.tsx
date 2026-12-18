@@ -3,18 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { submitContactMessage } from '@/actions/contact';
-
-const PROJECT_SUBJECTS = [
-  'Devis conteneur maritime / isolé / frigo',
-  'Bungalow modulaire / Tiny Home',
-  'Remorque / Van chevaux (Cheval Liberté, Debon, Böckmann)',
-  'Livraison & déchargement camion-grue',
-  'Financement & paiement pro',
-  'Garantie & service après-vente',
-  'Autre demande',
-];
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 export default function ContactForm() {
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
+  const f = dict.contact.form;
+
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [feedback, setFeedback] = useState('');
 
@@ -32,10 +28,7 @@ export default function ContactForm() {
       setFeedback(res.error);
     } else if (res.success) {
       setStatus('success');
-      setFeedback(
-        res.message ||
-          'Votre message a bien été envoyé ! Un conseiller CAREI CONTAINERS vous répondra sous 24h.'
-      );
+      setFeedback(res.message || f.defaultSuccess);
       form.reset();
     }
   };
@@ -48,7 +41,7 @@ export default function ContactForm() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
           </svg>
           <div>
-            <p className="font-bold">Merci pour votre message !</p>
+            <p className="font-bold">{f.successTitle}</p>
             <p className="text-emerald-800 mt-0.5 text-xs sm:text-sm">{feedback}</p>
           </div>
         </div>
@@ -66,7 +59,7 @@ export default function ContactForm() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div>
           <label htmlFor="contact-name" className="block text-xs font-bold text-slate-700 mb-1.5">
-            Nom complet <span className="text-[#EA580C]">*</span>
+            {f.nameLabel} <span className="text-[#EA580C]">*</span>
           </label>
           <input
             id="contact-name"
@@ -74,14 +67,14 @@ export default function ContactForm() {
             name="name"
             required
             autoComplete="name"
-            placeholder="Jean Dupont"
+            placeholder={f.namePlaceholder}
             className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#EA580C] transition"
           />
         </div>
 
         <div>
           <label htmlFor="contact-email" className="block text-xs font-bold text-slate-700 mb-1.5">
-            E-mail <span className="text-[#EA580C]">*</span>
+            {f.emailLabel} <span className="text-[#EA580C]">*</span>
           </label>
           <input
             id="contact-email"
@@ -89,21 +82,21 @@ export default function ContactForm() {
             name="email"
             required
             autoComplete="email"
-            placeholder="vous@exemple.fr"
+            placeholder={f.emailPlaceholder}
             className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#EA580C] transition"
           />
         </div>
 
         <div>
           <label htmlFor="contact-phone" className="block text-xs font-bold text-slate-700 mb-1.5">
-            Téléphone
+            {f.phoneLabel}
           </label>
           <input
             id="contact-phone"
             type="tel"
             name="phone"
             autoComplete="tel"
-            placeholder="+33 6 12 34 56 78"
+            placeholder={f.phonePlaceholder}
             className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#EA580C] transition"
           />
         </div>
@@ -111,16 +104,16 @@ export default function ContactForm() {
 
       <div>
         <label htmlFor="contact-subject" className="block text-xs font-bold text-slate-700 mb-1.5">
-          Objet / Type de projet <span className="text-[#EA580C]">*</span>
+          {f.subjectLabel} <span className="text-[#EA580C]">*</span>
         </label>
         <select
           id="contact-subject"
           name="subject"
           required
-          defaultValue={PROJECT_SUBJECTS[0]}
+          defaultValue={f.subjects[0]}
           className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#EA580C] transition"
         >
-          {PROJECT_SUBJECTS.map((subj) => (
+          {f.subjects.map((subj) => (
             <option key={subj} value={subj}>
               {subj}
             </option>
@@ -130,14 +123,14 @@ export default function ContactForm() {
 
       <div>
         <label htmlFor="contact-message" className="block text-xs font-bold text-slate-700 mb-1.5">
-          Message <span className="text-[#EA580C]">*</span>
+          {f.messageLabel} <span className="text-[#EA580C]">*</span>
         </label>
         <textarea
           id="contact-message"
           name="message"
           required
           rows={5}
-          placeholder="Précisez le modèle ou les dimensions souhaitées (8', 10', 20', 40'), votre commune de livraison et tout besoin d'aménagement..."
+          placeholder={f.messagePlaceholder}
           className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#EA580C] transition resize-y"
         />
       </div>
@@ -150,14 +143,14 @@ export default function ContactForm() {
             className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#EA580C] focus:ring-[#EA580C]"
           />
           <span>
-            J&apos;accepte la{' '}
+            {f.privacyConsentBefore}{' '}
             <Link
-              href="/politique-de-confidentialite"
+              href={localizePath('/politique-de-confidentialite', locale)}
               className="text-[#EA580C] font-semibold hover:underline"
             >
-              politique de confidentialité
+              {f.privacyConsentLink}
             </Link>{' '}
-            et le traitement de ma demande.
+            {f.privacyConsentAfter}
           </span>
         </label>
 
@@ -166,7 +159,7 @@ export default function ContactForm() {
           disabled={status === 'loading'}
           className="inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs sm:text-sm py-3 px-7 rounded-xl shadow-sm shadow-orange-600/20 transition disabled:opacity-60 cursor-pointer shrink-0"
         >
-          <span>{status === 'loading' ? 'Envoi en cours...' : 'Envoyer ma demande'}</span>
+          <span>{status === 'loading' ? f.submittingBtn : f.submitBtn}</span>
           {status !== 'loading' && (
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />

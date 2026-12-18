@@ -3,7 +3,10 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import NewsletterFooterForm from './NewsletterFooterForm';
+import LanguageSwitcher from './LanguageSwitcher';
 import CareiLogo from '@/components/brand/CareiLogo';
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 type FooterProps = {
   supportPhone?: string;
@@ -46,17 +49,19 @@ export default function Footer({
   footerTextColor = '#cbd5e1',
   footerHeadingColor = '#ffffff',
   footerAddress1 = '20 Rue Lamartine, 06000 Nice, France',
-  footerNewsletterTitle = 'NEWSLETTER & ARRIVAGES',
-  footerNewsletterText = 'Recevez nos arrivages de conteneurs, bungalows et remorques en stock.',
-  footerNewsletterPlaceholder = 'Votre adresse e-mail',
-  footerCopyright = '© 2026 CAREI CONTAINERS. Tous droits réservés.',
+  footerNewsletterTitle,
+  footerNewsletterText,
+  footerNewsletterPlaceholder,
+  footerCopyright,
   footerLogoImage = '',
-  footerDescription = 'Spécialiste français depuis 2021 de la vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté, Debon & Böckmann.',
+  footerDescription,
   footerShowAddress = true,
   footerShowEmail = true,
   footerShowPhone = true,
   contactSlug = 'contact',
 }: FooterProps) {
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
   const [openSection, setOpenSection] = useState<string | null>(null);
 
   const toggleSection = (id: string) => {
@@ -75,12 +80,12 @@ export default function Footer({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-12">
           {/* Column 1: Brand & Nice Coordinates */}
           <div className="lg:col-span-4 space-y-4">
-            <Link href="/" className="inline-block">
+            <Link href={localizePath('/', locale)} className="inline-block">
               <CareiLogo variant="light" logoImage={footerLogoImage} />
             </Link>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
-              {footerDescription}
+              {footerDescription || dict.footer.description}
             </p>
             <p className="text-[11px] font-bold tracking-wider uppercase text-slate-400 tabular-nums">
               SIRET : 850 696 691 00029
@@ -139,14 +144,14 @@ export default function Footer({
             </div>
           </div>
 
-          {/* Column 2: Nos Gammes */}
+          {/* Column 2: Product Ranges */}
           <div className="lg:col-span-2 border-t border-slate-800 pt-4 md:border-none md:pt-0">
             <button
               type="button"
               onClick={() => toggleSection('gammes')}
               className="w-full flex md:hidden items-center justify-between font-bold text-xs tracking-wider uppercase mb-3 text-white"
             >
-              <span>Nos Gammes</span>
+              <span>{dict.footer.rangesHeading}</span>
               <svg
                 className={`w-4 h-4 transition-transform ${openSection === 'gammes' ? 'rotate-180' : ''}`}
                 fill="none"
@@ -160,50 +165,50 @@ export default function Footer({
               className="hidden md:block font-bold text-xs tracking-wider uppercase mb-4 text-white"
               style={{ color: footerHeadingColor }}
             >
-              Nos Gammes
+              {dict.footer.rangesHeading}
             </h4>
             <ul className={`space-y-2.5 text-xs sm:text-sm text-slate-400 ${openSection === 'gammes' ? 'block pb-3' : 'hidden md:block'}`}>
               <li>
-                <Link href="/shop?category=conteneur-maritime" className="hover:text-white transition">
-                  Conteneurs Maritimes
+                <Link href={localizePath('/shop?category=conteneur-maritime', locale)} className="hover:text-white transition">
+                  {dict.categories['conteneurs-maritimes'].name}
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=conteneur-isole" className="hover:text-white transition">
-                  Conteneurs Isolés
+                <Link href={localizePath('/shop?category=conteneur-isole', locale)} className="hover:text-white transition">
+                  {dict.categories['conteneurs-isoles'].name}
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=conteneur-refrigere" className="hover:text-white transition">
-                  Conteneurs Frigorifiques
+                <Link href={localizePath('/shop?category=conteneur-refrigere', locale)} className="hover:text-white transition">
+                  {dict.categories['conteneurs-frigorifiques'].name}
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=conteneur-offshore" className="hover:text-white transition">
-                  Conteneurs Offshores
+                <Link href={localizePath('/shop?category=conteneur-offshore', locale)} className="hover:text-white transition">
+                  {dict.categories['conteneurs-offshores'].name}
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=bungalow" className="hover:text-white transition">
-                  Bungalows &amp; Modulaires
+                <Link href={localizePath('/shop?category=bungalow', locale)} className="hover:text-white transition">
+                  {dict.categories.bungalows.name}
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=remorque-cheval" className="hover:text-white transition">
-                  Remorques &amp; Vans
+                <Link href={localizePath('/shop?category=remorque-cheval', locale)} className="hover:text-white transition">
+                  {dict.categories.remorques.name}
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Services & Infos */}
+          {/* Column 3: Services & Info */}
           <div className="lg:col-span-2 border-t border-slate-800 pt-4 md:border-none md:pt-0">
             <button
               type="button"
               onClick={() => toggleSection('services')}
               className="w-full flex md:hidden items-center justify-between font-bold text-xs tracking-wider uppercase mb-3 text-white"
             >
-              <span>Services &amp; Infos</span>
+              <span>{dict.footer.servicesHeading}</span>
               <svg
                 className={`w-4 h-4 transition-transform ${openSection === 'services' ? 'rotate-180' : ''}`}
                 fill="none"
@@ -217,94 +222,103 @@ export default function Footer({
               className="hidden md:block font-bold text-xs tracking-wider uppercase mb-4 text-white"
               style={{ color: footerHeadingColor }}
             >
-              Services &amp; Infos
+              {dict.footer.servicesHeading}
             </h4>
             <ul className={`space-y-2.5 text-xs sm:text-sm text-slate-400 ${openSection === 'services' ? 'block pb-3' : 'hidden md:block'}`}>
               <li>
-                <Link href="/demander-un-devis" className="hover:text-white transition">
-                  Demander un devis
+                <Link href={localizePath('/demander-un-devis', locale)} className="hover:text-white transition">
+                  {dict.footer.servicesLinks.requestQuote}
                 </Link>
               </li>
               <li>
-                <Link href="/#tailles" className="hover:text-white transition">
-                  Guide des tailles
+                <Link href={localizePath('/#tailles', locale)} className="hover:text-white transition">
+                  {dict.footer.servicesLinks.sizeGuide}
                 </Link>
               </li>
               <li>
-                <Link href="/#livraison" className="hover:text-white transition">
-                  Livraison &amp; Grue
+                <Link href={localizePath('/#livraison', locale)} className="hover:text-white transition">
+                  {dict.footer.servicesLinks.deliveryCrane}
                 </Link>
               </li>
               <li>
-                <Link href="/order-tracking" className="hover:text-white transition">
-                  Suivi de commande
+                <Link href={localizePath('/order-tracking', locale)} className="hover:text-white transition">
+                  {dict.footer.servicesLinks.orderTracking}
                 </Link>
               </li>
               <li>
-                <Link href="/a-propos" className="hover:text-white transition">
-                  À propos
+                <Link href={localizePath('/a-propos', locale)} className="hover:text-white transition">
+                  {dict.footer.servicesLinks.about}
                 </Link>
               </li>
               <li>
-                <Link href="/financement" className="hover:text-white transition">
-                  Financement
+                <Link href={localizePath('/financement', locale)} className="hover:text-white transition">
+                  {dict.footer.servicesLinks.financing}
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-white transition">
-                  Questions fréquentes
+                <Link href={localizePath('/faq', locale)} className="hover:text-white transition">
+                  {dict.footer.servicesLinks.faq}
                 </Link>
               </li>
               <li>
-                <Link href={`/${contactSlug}`} className="hover:text-white transition">
-                  Contact
+                <Link href={localizePath(`/${contactSlug}`, locale)} className="hover:text-white transition">
+                  {dict.footer.servicesLinks.contact}
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Légal & Newsletter */}
+          {/* Column 4: Legal & Newsletter */}
           <div className="lg:col-span-4 border-t border-slate-800 pt-6 md:border-none md:pt-0 space-y-5">
             <div>
               <h4
                 className="font-bold text-xs tracking-wider uppercase mb-3 text-white"
                 style={{ color: footerHeadingColor }}
               >
-                {footerNewsletterTitle}
+                {footerNewsletterTitle || dict.footer.newsletterTitle}
               </h4>
               <p className="text-xs sm:text-sm mb-3 leading-relaxed text-slate-400">
-                {footerNewsletterText}
+                {footerNewsletterText || dict.footer.newsletterText}
               </p>
-              <NewsletterFooterForm placeholder={footerNewsletterPlaceholder} />
+              <NewsletterFooterForm placeholder={footerNewsletterPlaceholder || dict.footer.newsletterPlaceholder} />
             </div>
 
             <div className="pt-2 border-t border-slate-800/80 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400">
-              <Link href="/conditions-generales-dachat" className="hover:text-white transition">
-                CGV
+              <Link href={localizePath('/conditions-generales-dachat', locale)} className="hover:text-white transition">
+                {dict.footer.legalLinks.terms}
               </Link>
-              <Link href="/politique-dexpedition" className="hover:text-white transition">
-                Politique d&apos;expédition
+              <Link href={localizePath('/politique-dexpedition', locale)} className="hover:text-white transition">
+                {dict.footer.legalLinks.shipping}
               </Link>
-              <Link href="/politique-de-remboursement" className="hover:text-white transition">
-                Remboursement
+              <Link href={localizePath('/politique-de-remboursement', locale)} className="hover:text-white transition">
+                {dict.footer.legalLinks.refund}
               </Link>
-              <Link href="/garantie" className="hover:text-white transition">
-                Garanties
+              <Link href={localizePath('/garantie', locale)} className="hover:text-white transition">
+                {dict.footer.legalLinks.warranty}
               </Link>
-              <Link href="/mentions-legales" className="hover:text-white transition">
-                Mentions légales
+              <Link href={localizePath('/politique-de-confidentialite', locale)} className="hover:text-white transition">
+                {dict.footer.legalLinks.privacy}
               </Link>
-              <Link href="/politique-de-cookies" className="hover:text-white transition">
-                Cookies
+              <Link href={localizePath('/mentions-legales', locale)} className="hover:text-white transition">
+                {dict.footer.legalLinks.legalNotice}
+              </Link>
+              <Link href={localizePath('/politique-de-cookies', locale)} className="hover:text-white transition">
+                {dict.footer.legalLinks.cookies}
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Payment / Pro Badges */}
-        <div className="border-t border-slate-800 pt-6 mt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* Multilingual Language Selector Strip */}
+        <div className="border-t border-slate-800/90 pt-5 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-slate-400">{dict.footer.languageBarLabel}</span>
+          <LanguageSwitcher variant="footer" />
+        </div>
+
+        {/* Bottom Bar: Copyright & Payment Badges */}
+        <div className="border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs text-slate-400 text-center sm:text-left">
-            {footerCopyright}
+            {footerCopyright || dict.footer.copyright}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -315,13 +329,13 @@ export default function Footer({
               MASTERCARD
             </span>
             <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-[11px] font-semibold text-slate-200">
-              Virement bancaire
+              SEPA
             </span>
             <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-[11px] font-semibold text-slate-200">
               PayPal
             </span>
             <span className="px-2.5 py-1 rounded-md bg-orange-950/60 border border-orange-800/60 text-[11px] font-semibold text-orange-300">
-              Financement Pro
+              {dict.footer.servicesLinks.financing}
             </span>
           </div>
         </div>
