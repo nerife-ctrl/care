@@ -3,10 +3,10 @@
 import React, { useState } from 'react';
 import {
   CAREI_SIZE_SPECS,
-  formatEuro,
   type CareiSizeSpec,
 } from '@/lib/careiCatalog';
 import { useCareiDict } from '@/i18n/useCareiDict';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface CareiSizeComparatorProps {
   sizeMinPrices?: Partial<Record<CareiSizeSpec['id'], number>>;
@@ -21,6 +21,7 @@ export default function CareiSizeComparator({
 }: CareiSizeComparatorProps) {
   const dict = useCareiDict();
   const sc = dict.sizeComparator;
+  const { formatWholePrice } = useCurrency();
   const [activeId, setActiveId] = useState<CareiSizeSpec['id']>('20ft');
   const active = CAREI_SIZE_SPECS.find((s) => s.id === activeId) || CAREI_SIZE_SPECS[2];
   const locSpec = sc.specs[active.id];
@@ -65,7 +66,7 @@ export default function CareiSizeComparator({
                       isSelected ? 'text-[#FB923C]' : 'text-[#EA580C]'
                     }`}
                   >
-                    {sc.fromPrefix} {formatEuro(tabPrice)}
+                    {sc.fromPrefix} {formatWholePrice(tabPrice)}
                   </span>
                 </div>
                 <p className={`text-[11px] sm:text-xs mt-1 ${isSelected ? 'text-slate-300' : 'text-slate-600'}`}>
@@ -141,7 +142,7 @@ export default function CareiSizeComparator({
               <div className="text-left sm:text-right">
                 <span className="text-xs font-semibold text-slate-500 block">{sc.fromPrefix}</span>
                 <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#EA580C] tabular-nums">
-                  {formatEuro(activePrice)}
+                  {formatWholePrice(activePrice)}
                 </span>
               </div>
             </div>

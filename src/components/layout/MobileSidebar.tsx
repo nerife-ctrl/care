@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useCartStore } from '@/store/cartStore';
 import CareiLogo from '@/components/brand/CareiLogo';
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
+import CurrencySwitcher from '@/components/layout/CurrencySwitcher';
 import { localizePath } from '@/i18n/config';
 import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
@@ -173,12 +174,20 @@ export default function MobileSidebar({
           </Link>
         </div>
 
-        {/* Language Switcher inside Sidebar */}
-        <div className="px-3.5 pt-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2">
-            {dict.mobileSidebar.languageLabel}
-          </p>
-          <LanguageSwitcher variant="sidebar" />
+        {/* Language & Currency Switchers inside Sidebar */}
+        <div className="px-3.5 pt-3.5 space-y-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2">
+              {dict.mobileSidebar.languageLabel}
+            </p>
+            <LanguageSwitcher variant="sidebar" />
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2">
+              {dict.mobileSidebar.currencyLabel}
+            </p>
+            <CurrencySwitcher variant="sidebar" />
+          </div>
         </div>
 
         {/* Navigation Section */}

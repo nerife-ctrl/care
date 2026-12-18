@@ -11,6 +11,7 @@ import {
   type Locale,
 } from '@/i18n/config';
 import { useCareiLocale } from '@/i18n/useCareiDict';
+import FlagIcon from './FlagIcon';
 
 interface LanguageSwitcherProps {
   variant?: 'topbar' | 'navbar' | 'sidebar' | 'footer';
@@ -80,7 +81,9 @@ export default function LanguageSwitcher({ variant = 'topbar' }: LanguageSwitche
                   : 'bg-white text-slate-700 border-slate-200 hover:border-[#EA580C] hover:text-[#EA580C]'
               }`}
             >
-              <span>{meta.flag}</span>
+              <span>
+                <FlagIcon locale={loc} />
+              </span>
               <span>{meta.short}</span>
             </a>
           );
@@ -107,7 +110,9 @@ export default function LanguageSwitcher({ variant = 'topbar' }: LanguageSwitche
                   : 'bg-white/5 border-slate-800 text-slate-300 hover:text-white hover:border-slate-600'
               }`}
             >
-              <span>{meta.flag}</span>
+              <span>
+                <FlagIcon locale={loc} />
+              </span>
               <span>{meta.label}</span>
             </a>
           );
@@ -131,7 +136,7 @@ export default function LanguageSwitcher({ variant = 'topbar' }: LanguageSwitche
             : 'flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-700/80 bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white text-xs font-semibold transition cursor-pointer'
         }
       >
-        <span>{activeMeta.flag}</span>
+        <FlagIcon locale={activeLocale} />
         <span>{activeMeta.short}</span>
         <svg
           className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`}
@@ -161,7 +166,7 @@ export default function LanguageSwitcher({ variant = 'topbar' }: LanguageSwitche
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <span>{meta.flag}</span>
+                  <FlagIcon locale={loc} />
                   <span>{meta.label}</span>
                 </span>
                 {active && (

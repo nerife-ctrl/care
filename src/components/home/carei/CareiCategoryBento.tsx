@@ -4,10 +4,10 @@ import React from 'react';
 import Image from 'next/image';
 import {
   CAREI_CATEGORIES,
-  formatEuro,
   type CareiCategorySlug,
 } from '@/lib/careiCatalog';
 import { useCareiDict } from '@/i18n/useCareiDict';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface CareiCategoryBentoProps {
   categoryCounts: Partial<Record<CareiCategorySlug, number>>;
@@ -22,6 +22,7 @@ export default function CareiCategoryBento({
 }: CareiCategoryBentoProps) {
   const dict = useCareiDict();
   const cb = dict.categoryBento;
+  const { formatWholePrice } = useCurrency();
   const featured = CAREI_CATEGORIES.filter((c) => c.featured);
   const secondary = CAREI_CATEGORIES.filter((c) => !c.featured);
 
@@ -70,7 +71,7 @@ export default function CareiCategoryBento({
                     {count} {count === 1 ? cb.offerSingular : cb.offersPlural} {cb.inStockSuffix}
                   </span>
                   <span className="inline-flex items-center rounded-full bg-[#EA580C] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-white shadow-xs tabular-nums">
-                    {minPrice ? `${cb.fromPricePrefix} ${formatEuro(minPrice)}` : cb.onQuote}
+                    {minPrice ? `${cb.fromPricePrefix} ${formatWholePrice(minPrice)}` : cb.onQuote}
                   </span>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-7 flex items-end justify-between gap-3 sm:gap-4">
@@ -132,7 +133,7 @@ export default function CareiCategoryBento({
                   </div>
                   <div className="mt-2.5 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-slate-200/80 flex items-center justify-between gap-1">
                     <span className="text-[11px] sm:text-xs font-bold text-[#0B1120] tabular-nums truncate">
-                      {minPrice ? `${dict.sizeComparator.fromPrefix} ${formatEuro(minPrice)}` : cb.onQuote}
+                      {minPrice ? `${dict.sizeComparator.fromPrefix} ${formatWholePrice(minPrice)}` : cb.onQuote}
                     </span>
                     <span className="inline-flex items-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs font-bold text-[#EA580C] shrink-0">
                       <span className="hidden sm:inline">{cb.discoverCta}</span>

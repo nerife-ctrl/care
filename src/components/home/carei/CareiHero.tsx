@@ -8,6 +8,7 @@ import {
   type CareiCondition,
 } from '@/lib/careiCatalog';
 import { useCareiDict } from '@/i18n/useCareiDict';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 export type HeroConditionFilter = 'all' | CareiCondition;
 
@@ -38,6 +39,7 @@ export default function CareiHero({
 }: CareiHeroProps) {
   const dict = useCareiDict();
   const h = dict.hero;
+  const { currency, formatWholePrice } = useCurrency();
 
   const conditionTabs: Array<{ value: HeroConditionFilter; label: string }> = [
     { value: 'all', label: h.conditionTabs.all },
@@ -182,10 +184,18 @@ export default function CareiHero({
                 className="w-full h-11 sm:h-12 px-2.5 sm:px-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
               >
                 <option value="all">{h.allBudgetsOption}</option>
-                <option value="2000">{h.maxBudgetUnder2k}</option>
-                <option value="3500">{h.maxBudgetUnder3500}</option>
-                <option value="6000">{h.maxBudgetUnder6k}</option>
-                <option value="12000">{h.maxBudgetUnder12k}</option>
+                <option value="2000">
+                  {currency === 'EUR' ? h.maxBudgetUnder2k : `≤ ${formatWholePrice(2000)}`}
+                </option>
+                <option value="3500">
+                  {currency === 'EUR' ? h.maxBudgetUnder3500 : `≤ ${formatWholePrice(3500)}`}
+                </option>
+                <option value="6000">
+                  {currency === 'EUR' ? h.maxBudgetUnder6k : `≤ ${formatWholePrice(6000)}`}
+                </option>
+                <option value="12000">
+                  {currency === 'EUR' ? h.maxBudgetUnder12k : `≤ ${formatWholePrice(12000)}`}
+                </option>
               </select>
             </div>
 

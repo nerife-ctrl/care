@@ -7,7 +7,10 @@ import { useTranslations } from 'next-intl';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import Image from "next/image";
+import { localizePath } from '@/i18n/config';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 function generateId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -24,6 +27,8 @@ interface ChatWidgetProps {
 
 export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidgetProps) {
   const t = useTranslations('ChatWidget');
+  const locale = useCareiLocale();
+  const dict = useCareiDict();
   const [isOpen, setIsOpen] = useState(false);
   const [guestId, setGuestId] = useState<string>('');
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -165,6 +170,7 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
   if (!enabled || pathname?.startsWith('/admin')) return null;
 
   const isCheckoutOrCart = pathname?.includes('/checkout') || pathname?.includes('/cart');
+  const isQuotePage = pathname?.includes('/demander-un-devis') || pathname?.includes('/devis');
   const isAnyDrawerOpen = isCartDrawerOpen || isWishlistDrawerOpen;
 
   let visibilityClasses = '';
@@ -177,16 +183,30 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
   return (
     <div className={`fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 font-sans ${visibilityClasses}`}>
       {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          aria-label={t('open_chat') || "Ouvrir le chat"}
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#EA580C] hover:bg-[#C2410C] text-white shadow-xl shadow-orange-600/30 ring-2 ring-white/90 transition-all hover:scale-105 flex items-center justify-center relative cursor-pointer"
-        >
-          <span className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 ring-2 ring-white" />
-          <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
-          </svg>
-        </button>
+        <div className="flex flex-col items-end gap-2.5">
+          {!isQuotePage && (
+            <Link
+              href={localizePath('/demander-un-devis', locale)}
+              aria-label={dict.header.requestQuote}
+              className="lg:hidden inline-flex items-center gap-1.5 h-11 px-3.5 rounded-2xl bg-[#0B1120] hover:bg-[#1e293b] text-white text-xs font-extrabold shadow-xl shadow-slate-950/30 ring-2 ring-white/90 border border-slate-700/80 transition-all active:scale-95"
+            >
+              <svg className="w-4 h-4 text-[#FB923C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>{dict.backToTop.floatingQuoteLabel}</span>
+            </Link>
+          )}
+          <button
+            onClick={() => setIsOpen(true)}
+            aria-label={t('open_chat') || "Ouvrir le chat"}
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#EA580C] hover:bg-[#C2410C] text-white shadow-xl shadow-orange-600/30 ring-2 ring-white/90 transition-all hover:scale-105 flex items-center justify-center relative cursor-pointer"
+          >
+            <span className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 ring-2 ring-white" />
+            <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+            </svg>
+          </button>
+        </div>
       )}
 
       {isOpen && (

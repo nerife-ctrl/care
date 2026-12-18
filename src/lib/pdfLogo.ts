@@ -62,9 +62,8 @@ export async function resolveStoreLogoForPdf(): Promise<Buffer | null> {
   }
 
   const candidatePaths = [
-    path.join(process.cwd(), 'public', 'logo.png'),
-    path.join(process.cwd(), 'public', 'logo-flame.png'),
-    path.join(process.cwd(), 'public', 'logo.jpg'),
+    path.join(process.cwd(), 'public', 'images', 'carei', 'carei-containers-logo-dark.png'),
+    path.join(process.cwd(), 'public', 'images', 'carei', 'carei-containers-logo.png'),
   ];
   for (const p of candidatePaths) {
     try {

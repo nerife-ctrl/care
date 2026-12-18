@@ -1,9 +1,11 @@
 'use client';
 
 import React from 'react';
-import { useCareiDict } from '@/i18n/useCareiDict';
+import { DELIVERY_COUNTRIES } from '@/lib/deliveryCountries';
+import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 export default function CareiDeliveryProcess() {
+  const locale = useCareiLocale();
   const dict = useCareiDict();
   const d = dict.delivery;
 
@@ -45,6 +47,34 @@ export default function CareiDeliveryProcess() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* European Delivery Coverage Showcase */}
+        <div className="mt-6 sm:mt-8 rounded-2xl bg-[#0B1120] text-white border border-slate-800 p-5 sm:p-7">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+            <div>
+              <span className="text-xs font-extrabold tracking-[0.2em] uppercase text-[#FB923C]">
+                {d.europeEyebrow}
+              </span>
+              <h3 className="font-display text-lg sm:text-2xl font-extrabold text-white mt-1">
+                {d.europeTitle}
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 max-w-md">{d.europeSubtitle}</p>
+          </div>
+          <ul className="flex flex-wrap gap-2 sm:gap-2.5">
+            {DELIVERY_COUNTRIES.map((country) => (
+              <li
+                key={country.code}
+                className="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-xs sm:text-sm font-semibold text-white"
+              >
+                <span className="inline-flex h-5 min-w-[26px] items-center justify-center rounded-md bg-[#EA580C]/20 text-[#FB923C] text-[10px] font-extrabold tracking-wider px-1.5">
+                  {country.code}
+                </span>
+                <span>{country.labels[locale]}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* Technical Checklist Banner */}

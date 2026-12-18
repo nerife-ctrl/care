@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import Price from '@/components/Price';
 import ProductCard from '@/components/shop/ProductCard';
 import { PRODUCT_CARD_SELECT, getCachedSettings } from '@/lib/cache';
+import { buildProductSearchWhere } from '@/lib/productSearch';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,18 +17,7 @@ export default async function SearchPage({
   const q = typeof resolvedParams.q === 'string' ? resolvedParams.q : '';
   const category = typeof resolvedParams.category === 'string' ? resolvedParams.category : 'all';
 
-  let where: any = { isDeleted: false };
-
-  if (q) {
-    where.OR = [
-      { title: { contains: q, mode: 'insensitive' } },
-      { description: { contains: q, mode: 'insensitive' } },
-    ];
-  }
-
-  if (category && category !== 'all') {
-    where.categories = { some: { id: category } };
-  }
+  const where = buildProductSearchWhere(q, category);
 
   const [products, settingsMap] = await Promise.all([
     prisma.product.findMany({

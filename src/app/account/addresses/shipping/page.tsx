@@ -1,8 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { DELIVERY_COUNTRIES } from '@/lib/deliveryCountries';
+import { useCareiLocale } from '@/i18n/useCareiDict';
 
 export default function EditShippingAddressPage() {
+  const locale = useCareiLocale();
   const t = typeof useTranslations === 'function' ? useTranslations('AccountAddresses') : ((key: string) => key) as any;
 
   return (
@@ -53,10 +56,11 @@ export default function EditShippingAddressPage() {
             required
           >
             <option value="">{t('select_country')}</option>
-            <option value="FR">France</option>
-            <option value="BE">Belgique</option>
-            <option value="CH">Suisse</option>
-            <option value="CA">Canada</option>
+            {DELIVERY_COUNTRIES.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.labels[locale]}
+              </option>
+            ))}
           </select>
         </div>
 

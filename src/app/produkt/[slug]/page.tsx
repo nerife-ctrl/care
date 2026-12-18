@@ -16,6 +16,7 @@ import {
   getCachedShippingZones,
 } from '@/lib/cache';
 import { isProductEligibleForServices } from '@/lib/services';
+import { DELIVERY_COUNTRY_CODES } from '@/lib/deliveryCountries';
 import { getCategoryCanonicalPath } from '@/lib/categories';
 import { SITE_URL } from '@/lib/site';
 import Image from "next/image";
@@ -81,7 +82,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const serviceAddons = isProductEligibleForServices(product as any) ? allServiceAddons : [];
   const enableBuyNow = settingsMap.ENABLE_BUY_NOW_BUTTON === 'true';
   const shippingInfo = [
-    settingsMap.SHIPPING_INFO_1 || 'Livraison camion-grue en 5 à 10 jours ouvrés partout en France',
+    settingsMap.SHIPPING_INFO_1 || 'Livraison camion-grue en 5 à 10 jours ouvrés en France et en Europe',
     settingsMap.SHIPPING_INFO_2 || 'Contrôle qualité & étanchéité ISO / CSC avant départ',
     settingsMap.SHIPPING_INFO_3 || 'Devis transport & aménagement personnalisé sous 24h',
     settingsMap.SHIPPING_INFO_4 || 'Paiement sécurisé, virement & financement pro',
@@ -94,9 +95,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     getCachedShippingZones(),
   ]);
 
-  // Lowest shipping rate for DE (from 1-hour cached shipping zones — 0 extra DB queries)
+  // Lowest shipping rate for FR/EU zone (from 1-hour cached shipping zones — 0 extra DB queries)
   const deZone = (shippingZones || []).find((z: any) =>
-    ['DE', 'Deutschland', 'PT', 'Portugal'].includes(z.name)
+    ['France', 'FR', 'Germany', 'DE', 'Deutschland', 'Portugal', 'PT'].includes(z.name)
   );
   const sortedRates = (deZone?.methods || [])
     .map((m: any) => Number(m.rate))
@@ -145,7 +146,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       },
       hasMerchantReturnPolicy: {
         '@type': 'MerchantReturnPolicy',
-        applicableCountry: 'FR',
+        applicableCountry: DELIVERY_COUNTRY_CODES,
         returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
         merchantReturnDays: 14,
         returnMethod: 'https://schema.org/ReturnByMail',
@@ -160,7 +161,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         },
         shippingDestination: {
           '@type': 'DefinedRegion',
-          addressCountry: 'FR'
+          addressCountry: DELIVERY_COUNTRY_CODES
         },
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',

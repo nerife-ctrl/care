@@ -2,9 +2,9 @@ import type { CareiDictionary } from './types';
 
 const fr: CareiDictionary = {
   seo: {
-    homeTitle: 'CAREI CONTAINERS | Conteneurs Maritimes, Bungalows & Remorques en France',
+    homeTitle: 'CAREI CONTAINERS | Conteneurs Maritimes, Bungalows & Remorques en France & Europe',
     homeDescription:
-      'Vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté, Debon & Böckmann. Stock permanent depuis 2021, livraison avec camion-grue partout en France.',
+      'Vente de conteneurs maritimes, isolés, frigorifiques, offshores, bungalows modulaires et remorques Cheval Liberté, Debon & Böckmann. Stock permanent depuis 2021, livraison camion-grue en France et en Europe (Allemagne, Danemark, Hongrie, Slovénie, Belgique, Pays-Bas, Espagne, Norvège, Portugal, Italie).',
     contactTitle: 'Contact & Devis | CAREI CONTAINERS',
     contactDescription:
       'Contactez CAREI CONTAINERS au 20 Rue Lamartine, 06000 Nice, par téléphone au +33 7 54 01 40 68 ou par e-mail sur contact@careicontainers.com pour vos conteneurs, bungalows et remorques.',
@@ -13,14 +13,14 @@ const fr: CareiDictionary = {
       'Retrouvez toutes les réponses de CAREI CONTAINERS sur nos conteneurs One Trip, neufs, occasion, réfrigérés, bungalows, tiny homes, dimensions (8 à 40 pieds), livraison grue, paiement et garanties.',
     quoteTitle: 'Demander un devis gratuit | CAREI CONTAINERS',
     quoteDescription:
-      'Obtenez un devis personnalisé sous 24h pour vos conteneurs maritimes, isolés, frigorifiques, bungalows modulaires ou remorques avec livraison camion-grue partout en France.',
+      'Obtenez un devis personnalisé sous 24h pour vos conteneurs maritimes, isolés, frigorifiques, bungalows modulaires ou remorques avec livraison camion-grue en France et en Europe.',
     shopTitle: 'Catalogue',
     shopDescription:
       'Découvrez notre catalogue complet de conteneurs maritimes, frigorifiques, isolés, modulaires et remorques.',
     shopCategoryDescription: 'Commandez {category} au meilleur prix chez CAREI CONTAINERS.',
   },
   header: {
-    announcement: 'Livraison & déchargement camion-grue partout en France • Devis sous 24h',
+    announcement: 'Livraison & déchargement camion-grue en France & Europe • Devis sous 24h',
     nav: {
       containers: 'Conteneurs',
       bungalows: 'Bungalows',
@@ -84,6 +84,7 @@ const fr: CareiDictionary = {
     ourRanges: 'Nos Gammes',
     customerService: 'Service Client',
     languageLabel: 'Langue du site',
+    currencyLabel: 'Devise',
     categories: {
       maritime: 'Conteneurs Maritimes',
       insulated: 'Conteneurs Isolés',
@@ -130,13 +131,14 @@ const fr: CareiDictionary = {
       legalNotice: 'Mentions légales',
     },
     languageBarLabel: 'Langue :',
+    currencyBarLabel: 'Devise :',
   },
   hero: {
     eyebrow: 'STOCK PERMANENT EN FRANCE • DEPUIS 2021',
     titleStart: 'Vos conteneurs, bungalows & remorques ',
     titleAccent: "livrés prêts à l'emploi.",
     subtitle:
-      'Conteneurs maritimes ISO & CSC, isolés, frigorifiques, offshores DNV, bungalows modulaires et remorques Cheval Liberté / Debon. Livraison avec camion-grue partout en France pour professionnels et particuliers.',
+      "Conteneurs maritimes ISO & CSC, isolés, frigorifiques, offshores DNV, bungalows modulaires et remorques Cheval Liberté / Debon. Livraison avec camion-grue en France et dans 10 pays d'Europe pour professionnels et particuliers.",
     conditionTabs: {
       all: 'Tous',
       neuf: 'Neuf',
@@ -157,7 +159,7 @@ const fr: CareiDictionary = {
     searchBtn: 'Rechercher',
     metrics: [
       { value: '150+', label: 'Unités disponibles en stock', isDynamicCount: true },
-      { value: '5 à 10 j', label: 'Livraison camion-grue France' },
+      { value: '5 à 10 j', label: 'Livraison France & Europe' },
       { value: 'ISO & CSC', label: 'Qualité & étanchéité certifiées' },
       { value: 'Depuis 2021', label: 'Basé à Nice • Pro & Particuliers' },
     ],
@@ -169,7 +171,7 @@ const fr: CareiDictionary = {
     },
     {
       title: 'Livraison & déchargement grue',
-      description: 'Pose directe sur votre terrain ou chantier partout en France.',
+      description: 'Pose directe sur votre terrain ou chantier en France et en Europe.',
     },
     {
       title: 'Paiement sécurisé & Financement',
@@ -375,9 +377,13 @@ const fr: CareiDictionary = {
         step: '04',
         title: 'Livraison & pose camion-grue',
         description:
-          'Expédition en 5 à 10 jours ouvrés partout en France et déchargement précis à la grue directement sur votre terrain ou chantier.',
+          'Expédition en 5 à 10 jours ouvrés en France et dans 10 pays d’Europe, avec déchargement précis à la grue sur votre terrain ou chantier.',
       },
     ],
+    europeEyebrow: 'Réseau de livraison européen',
+    europeTitle: 'Livraison directe en France et dans 10 pays d’Europe',
+    europeSubtitle:
+      'Grâce à notre réseau de transporteurs spécialisés, nous assurons l’acheminement et le déchargement par camion-grue dans les pays suivants :',
     checklistEyebrow: 'Préparer votre livraison',
     checklistTitle: "3 vérifications simples avant l'arrivée du camion-grue",
     checklist: [
@@ -451,7 +457,7 @@ const fr: CareiDictionary = {
       'Pack électrique complet 230V / LED',
       'Découpes baies vitrées & portes',
       'Peinture extérieure RAL sur mesure',
-      'Livraison camion-grue partout en France',
+      'Livraison camion-grue en France & Europe',
     ],
     advisorPhoneLabel: 'Ligne directe conseiller',
     commercialEmailLabel: 'E-mail commercial',
@@ -463,6 +469,8 @@ const fr: CareiDictionary = {
     emailPlaceholder: 'vous@entreprise.fr',
     phoneLabel: 'Téléphone',
     phonePlaceholder: '06 12 34 56 78',
+    countryLabel: 'Pays de livraison',
+    countryNotePrefix: 'Pays de livraison :',
     postalLabel: 'Code postal / Ville de livraison',
     postalPlaceholder: '06000 Nice',
     postalNotePrefix: 'Code postal / Ville de livraison :',
@@ -729,7 +737,7 @@ const fr: CareiDictionary = {
         topic: 'livraison',
         question: 'Quels sont les délais de livraison des conteneurs ?',
         answer:
-          'Pour nos conteneurs, bungalows et remorques disponibles en stock, le délai moyen de livraison est de 5 à 10 jours ouvrés partout en France après confirmation de commande. Les aménagements sur mesure font l’objet d’un planning précisé sur votre devis.',
+          'Pour nos conteneurs, bungalows et remorques disponibles en stock, le délai moyen de livraison est de 5 à 10 jours ouvrés en France et en Europe après confirmation de commande. Les aménagements sur mesure font l’objet d’un planning précisé sur votre devis.',
       },
       {
         id: 'deroulement-livraison',
@@ -743,7 +751,7 @@ const fr: CareiDictionary = {
         topic: 'livraison',
         question: "Est-ce que vous livrez dans toute l'Europe ?",
         answer:
-          "Oui. Nous livrons dans toute la France métropolitaine ainsi qu'en Belgique, Suisse, Luxembourg, Allemagne, Danemark, Norvège, Hongrie, Espagne, Italie et dans l'ensemble de l'Europe continentale grâce à notre réseau de dépôts et transporteurs spécialisés.",
+          'Oui. En plus de la France métropolitaine, CAREI CONTAINERS livre dans 10 pays d’Europe : Allemagne, Danemark, Hongrie, Slovénie, Belgique, Pays-Bas, Espagne, Norvège, Portugal et Italie, grâce à notre réseau de dépôts et transporteurs spécialisés.',
       },
       {
         id: 'garanties-produits',
@@ -779,6 +787,38 @@ const fr: CareiDictionary = {
   },
   backToTop: {
     ariaLabel: 'Retour en haut',
+    floatingQuoteLabel: 'Devis',
+  },
+  productSpecs: {
+    sectionTitle: 'Caractéristiques clés',
+    warrantyLabel: 'Garantie',
+    colorLabel: 'Couleur',
+    typeLabel: 'Type de conteneur',
+    vehicleTypeLabel: 'Type de modèle',
+    conditionLabel: 'État',
+    stockLabel: 'Disponibilité',
+    inStockUnits: '{count} en stock',
+    outOfStock: 'Rupture de stock',
+    onOrder: 'Sur commande',
+    defaultColor: 'Selon stock (RAL sur demande)',
+    warrantyUsed: '6 mois (structure & étanchéité)',
+    warrantyOneTrip: '2 ans (structure & étanchéité)',
+    warrantyNew: '5 ans (structure & étanchéité)',
+    warrantyTrailer: '2 ans (garantie constructeur)',
+    typeStandard: 'Standard',
+    typeHighCube: 'High Cube',
+    typeOpenTop: 'Open Top',
+    typeOpenSide: 'Open Side',
+    typeDoubleDoor: 'Double Porte / Tunnel',
+    typeReefer: 'Frigorifique (Reefer)',
+    typeInsulated: 'Isolé',
+    typeOffshore: 'Offshore DNV',
+    typeModular: 'Bungalow / Modulaire',
+    typeHorseTrailer: 'Van chevaux',
+    typeBoxTrailer: 'Remorque fourgon',
+    typeTipperTrailer: 'Remorque benne',
+    typeTrailer: 'Remorque',
+    typeAccessory: 'Accessoire / Sécurité',
   },
 };
 

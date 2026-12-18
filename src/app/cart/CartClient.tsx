@@ -37,6 +37,7 @@ export default function CartClient({
   const { items, removeItem, updateQuantity, getTotalPrice, coupon } = useCartStore();
   const [mounted, setMounted] = useState(false);
   const t = useTranslations('Cart');
+  const tCountries = useTranslations('Countries');
   const { formatPrice } = useCurrency();
 
   const defaultZone = getDefaultShippingZone(zones);
@@ -242,7 +243,7 @@ export default function CartClient({
                         >
                           {zones.map((z) => (
                             <option key={z.id} value={z.name}>
-                              {z.name}
+                              {tCountries.has(z.name as any) ? tCountries(z.name as any) : z.name}
                             </option>
                           ))}
                         </select>

@@ -12,7 +12,6 @@ import CareiTrailerSpotlight from './CareiTrailerSpotlight';
 import CareiDeliveryProcess from './CareiDeliveryProcess';
 import CareiTestimonials from './CareiTestimonials';
 import {
-  formatEuro,
   type CareiCatalogItem,
   type CareiCategorySlug,
   type CareiReviewItem,
@@ -20,6 +19,7 @@ import {
 } from '@/lib/careiCatalog';
 import { localizePath } from '@/i18n/config';
 import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface CareiLandingClientProps {
   catalogItems: CareiCatalogItem[];
@@ -41,6 +41,7 @@ export default function CareiLandingClient({
   const router = useRouter();
   const locale = useCareiLocale();
   const dict = useCareiDict();
+  const { formatWholePrice } = useCurrency();
 
   const [conditionFilter, setConditionFilter] = useState<HeroConditionFilter>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | CareiCategorySlug>('all');
@@ -127,7 +128,7 @@ export default function CareiLandingClient({
       .replace('{category}', locCategory)
       .replace('{condition}', locCondition)
       .replace('{year}', item.year ? ` (${item.year})` : '')
-      .replace('{price}', item.price > 0 ? `${formatEuro(item.price)}` : dict.catalog.onQuote);
+      .replace('{price}', item.price > 0 ? `${formatWholePrice(item.price)}` : dict.catalog.onQuote);
 
     const params = new URLSearchParams({ subject, details });
     router.push(localizePath(`/demander-un-devis?${params.toString()}`, locale));

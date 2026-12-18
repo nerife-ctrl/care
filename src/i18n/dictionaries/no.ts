@@ -84,6 +84,7 @@ const no: CareiDictionary = {
     ourRanges: 'Våre kategorier',
     customerService: 'Kundeservice',
     languageLabel: 'Språk',
+    currencyLabel: 'Valuta',
     categories: {
       maritime: 'Sjøcontainere',
       insulated: 'Isolerte containere',
@@ -130,6 +131,7 @@ const no: CareiDictionary = {
       legalNotice: 'Juridisk info',
     },
     languageBarLabel: 'Språk:',
+    currencyBarLabel: 'Valuta:',
   },
   hero: {
     eyebrow: 'FAST LAGER I FRANKRIKE • SIDEN 2021',
@@ -157,7 +159,7 @@ const no: CareiDictionary = {
     searchBtn: 'Søk',
     metrics: [
       { value: '150+', label: 'Kontrollerte enheter på lager', isDynamicCount: true },
-      { value: '5–10 dager', label: 'Kranbillevering' },
+      { value: '5–10 dager', label: 'Levering Frankrike & Europa' },
       { value: 'ISO & CSC', label: 'Sertifisert tetthet & kvalitet' },
       { value: 'Siden 2021', label: 'Base i Nice • Bedrift & Privat' },
     ],
@@ -169,7 +171,7 @@ const no: CareiDictionary = {
     },
     {
       title: 'Levering og lossing med kranbil',
-      description: 'Direkte plassering på din tomt eller byggeplass.',
+      description: 'Direkte plassering på din tomt i Frankrike og Europa.',
     },
     {
       title: 'Sikker betaling & finansiering',
@@ -375,9 +377,13 @@ const no: CareiDictionary = {
         step: '04',
         title: 'Kranbillevering & plassering',
         description:
-          'Levering innen 5 til 10 virkedager og presis plassering med kran direkte på tomten din.',
+          'Levering innen 5 til 10 virkedager i Frankrike og 10 europeiske land, med presis plassering på tomten din.',
       },
     ],
+    europeEyebrow: 'Europeisk leveringsnettverk',
+    europeTitle: 'Direkte levering i Frankrike og 10 europeiske land',
+    europeSubtitle:
+      'Gjennom vårt spesialiserte transportnettverk leverer og losser vi med kranbil i følgende land:',
     checklistEyebrow: 'Forbered leveringen',
     checklistTitle: '3 enkle punkter før kranbilen ankommer',
     checklist: [
@@ -463,6 +469,8 @@ const no: CareiDictionary = {
     emailPlaceholder: 'deg@bedrift.no',
     phoneLabel: 'Telefon',
     phonePlaceholder: '+33 6 12 34 56 78',
+    countryLabel: 'Leveringsland',
+    countryNotePrefix: 'Leveringsland:',
     postalLabel: 'Postnummer / Leveringssted',
     postalPlaceholder: '06000 Nice, Frankrike',
     postalNotePrefix: 'Postnummer / Leveringssted:',
@@ -729,7 +737,7 @@ const no: CareiDictionary = {
         topic: 'livraison',
         question: 'Hva er leveringstiden på containere?',
         answer:
-          'Lagerførte containere, moduler og tilhengere leveres vanligvis innen 5 til 10 virkedager. Spesialombygninger følger tidsplanen oppgitt i tilbudet.',
+          'Lagerførte containere, moduler og tilhengere leveres vanligvis innen 5 til 10 virkedager i Frankrike og Europa. Spesialombygninger følger tidsplanen oppgitt i tilbudet.',
       },
       {
         id: 'deroulement-livraison',
@@ -743,7 +751,7 @@ const no: CareiDictionary = {
         topic: 'livraison',
         question: 'Leverer dere over hele Europa?',
         answer:
-          'Ja. Vi leverer over hele Frankrike samt til Norge, Danmark, Tyskland, Belgia, Sveits, Ungarn, Spania, Italia og resten av Europa.',
+          'Ja. I tillegg til Frankrike leverer CAREI CONTAINERS til 10 europeiske land: Tyskland, Danmark, Ungarn, Slovenia, Belgia, Nederland, Spania, Norge, Portugal og Italia.',
       },
       {
         id: 'garanties-produits',
@@ -779,6 +787,38 @@ const no: CareiDictionary = {
   },
   backToTop: {
     ariaLabel: 'Tilbake til toppen',
+    floatingQuoteLabel: 'Tilbud',
+  },
+  productSpecs: {
+    sectionTitle: 'Nøkkelspesifikasjoner',
+    warrantyLabel: 'Garanti',
+    colorLabel: 'Farge',
+    typeLabel: 'Containertype',
+    vehicleTypeLabel: 'Modelltype',
+    conditionLabel: 'Tilstand',
+    stockLabel: 'Tilgjengelighet',
+    inStockUnits: '{count} på lager',
+    outOfStock: 'Ikke på lager',
+    onOrder: 'Bestillingsvare',
+    defaultColor: 'Etter lager (RAL på forespørsel)',
+    warrantyUsed: '6 måneder (struktur & tetthet)',
+    warrantyOneTrip: '2 år (struktur & tetthet)',
+    warrantyNew: '5 år (struktur & tetthet)',
+    warrantyTrailer: '2 år (produsentgaranti)',
+    typeStandard: 'Standard',
+    typeHighCube: 'High Cube',
+    typeOpenTop: 'Open Top',
+    typeOpenSide: 'Open Side',
+    typeDoubleDoor: 'Double Door / Tunnel',
+    typeReefer: 'Kjølecontainer (Reefer)',
+    typeInsulated: 'Isolert',
+    typeOffshore: 'Offshore DNV',
+    typeModular: 'Brakke / Kontormodul',
+    typeHorseTrailer: 'Hestehenger',
+    typeBoxTrailer: 'Skaphenger',
+    typeTipperTrailer: 'Tipphenger',
+    typeTrailer: 'Tilhenger',
+    typeAccessory: 'Tilbehør / Sikkerhet',
   },
 };
 

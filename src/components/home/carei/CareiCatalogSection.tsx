@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   CAREI_CATEGORIES,
-  formatEuro,
   type CareiCatalogItem,
   type CareiCategorySlug,
   type CareiCondition,
@@ -13,6 +12,7 @@ import {
 import type { HeroConditionFilter } from './CareiHero';
 import { localizePath } from '@/i18n/config';
 import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface CareiCatalogSectionProps {
   items: CareiCatalogItem[];
@@ -54,6 +54,7 @@ export default function CareiCatalogSection({
   const locale = useCareiLocale();
   const dict = useCareiDict();
   const c = dict.catalog;
+  const { formatWholePrice } = useCurrency();
   const [visibleCount, setVisibleCount] = useState(9);
 
   useEffect(() => {
@@ -173,7 +174,7 @@ export default function CareiCatalogSection({
               )}
               {maxPriceFilter !== 'all' && (
                 <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium">
-                  {c.budgetFilterPrefix} {formatEuro(Number(maxPriceFilter))}
+                  {c.budgetFilterPrefix} {formatWholePrice(Number(maxPriceFilter))}
                 </span>
               )}
             </div>
@@ -258,7 +259,7 @@ export default function CareiCatalogSection({
                             {item.price > 0 ? c.priceExclVat : c.pricingLabel}
                           </span>
                           <span className="font-display text-xl sm:text-2xl font-extrabold text-[#0B1120] tabular-nums">
-                            {item.price > 0 ? formatEuro(item.price) : c.onQuote}
+                            {item.price > 0 ? formatWholePrice(item.price) : c.onQuote}
                           </span>
                         </div>
                         {item.dimensions ? (

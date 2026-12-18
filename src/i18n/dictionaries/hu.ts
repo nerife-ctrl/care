@@ -84,6 +84,7 @@ const hu: CareiDictionary = {
     ourRanges: 'Termékkategóriák',
     customerService: 'Ügyfélszolgálat',
     languageLabel: 'Nyelv',
+    currencyLabel: 'Pénznem',
     categories: {
       maritime: 'Tengeri konténerek',
       insulated: 'Szigetelt konténerek',
@@ -130,6 +131,7 @@ const hu: CareiDictionary = {
       legalNotice: 'Jogi nyilatkozat',
     },
     languageBarLabel: 'Nyelv:',
+    currencyBarLabel: 'Pénznem:',
   },
   hero: {
     eyebrow: 'ÁLLANDÓ KÉSZLET FRANCIAORSZÁGBAN • 2021 ÓTA',
@@ -157,7 +159,7 @@ const hu: CareiDictionary = {
     searchBtn: 'Keresés',
     metrics: [
       { value: '150+', label: 'Készletes, bevizsgált egység', isDynamicCount: true },
-      { value: '5–10 nap', label: 'Darus kiszállítás' },
+      { value: '5–10 nap', label: 'Szállítás Franciaország & Európa' },
       { value: 'ISO & CSC', label: 'Tanúsított vízzáróság' },
       { value: '2021 óta', label: 'Nizzai központ • Cégek & Magán' },
     ],
@@ -169,7 +171,7 @@ const hu: CareiDictionary = {
     },
     {
       title: 'Darus szállítás és elhelyezés',
-      description: 'Közvetlen leemelés az Ön telkére vagy építkezésére.',
+      description: 'Közvetlen leemelés az Ön telkére Franciaországban és Európában.',
     },
     {
       title: 'Biztonságos fizetés & finanszírozás',
@@ -375,9 +377,13 @@ const hu: CareiDictionary = {
         step: '04',
         title: 'Darus kiszállítás & leemelés',
         description:
-          '5–10 munkanapon belüli szállítás és pontos darus elhelyezés az Ön telkén.',
+          '5–10 munkanapon belüli szállítás Franciaországban és 10 európai országban, pontos darus elhelyezéssel.',
       },
     ],
+    europeEyebrow: 'Európai szállítási hálózat',
+    europeTitle: 'Közvetlen szállítás Franciaországba és 10 európai országba',
+    europeSubtitle:
+      'Szakosodott fuvarozói hálózatunkkal darus lerakodással szállítunk az alábbi országokba:',
     checklistEyebrow: 'Szállítás előkészítése',
     checklistTitle: '3 egyszerű ellenőrzés a darus autó érkezése előtt',
     checklist: [
@@ -463,6 +469,8 @@ const hu: CareiDictionary = {
     emailPlaceholder: 'on@ceg.hu',
     phoneLabel: 'Telefon',
     phonePlaceholder: '+33 6 12 34 56 78',
+    countryLabel: 'Szállítási ország',
+    countryNotePrefix: 'Szállítási ország:',
     postalLabel: 'Irányítószám / Szállítási város',
     postalPlaceholder: '06000 Nice, Franciaország',
     postalNotePrefix: 'Irányítószám / Szállítási város:',
@@ -729,7 +737,7 @@ const hu: CareiDictionary = {
         topic: 'livraison',
         question: 'Mennyi a konténerek szállítási ideje?',
         answer:
-          'Készleten lévő konténerek, modulházak és utánfutók esetén a szállítás általában 5–10 munkanapot vesz igénybe.',
+          'Készleten lévő konténerek, modulházak és utánfutók esetén a szállítás Franciaországban és Európában általában 5–10 munkanapot vesz igénybe.',
       },
       {
         id: 'deroulement-livraison',
@@ -743,7 +751,7 @@ const hu: CareiDictionary = {
         topic: 'livraison',
         question: 'Egész Európába szállítanak?',
         answer:
-          'Igen. Szállítunk Franciaországon kívül Magyarországra, Németországba, Dániába, Norvégiába, Belgiumba, Svájcba, Spanyolországba, Olaszországba és Európa egész területére.',
+          'Igen. Franciaország mellett a CAREI CONTAINERS az alábbi 10 európai országba szállít: Németország, Dánia, Magyarország, Szlovénia, Belgium, Hollandia, Spanyolország, Norvégia, Portugália és Olaszország.',
       },
       {
         id: 'garanties-produits',
@@ -779,6 +787,38 @@ const hu: CareiDictionary = {
   },
   backToTop: {
     ariaLabel: 'Vissza a tetejére',
+    floatingQuoteLabel: 'Ajánlat',
+  },
+  productSpecs: {
+    sectionTitle: 'Főbb jellemzők',
+    warrantyLabel: 'Garancia',
+    colorLabel: 'Szín',
+    typeLabel: 'Konténer típusa',
+    vehicleTypeLabel: 'Modell típusa',
+    conditionLabel: 'Állapot',
+    stockLabel: 'Elérhetőség',
+    inStockUnits: '{count} db raktáron',
+    outOfStock: 'Elfogyott',
+    onOrder: 'Rendelésre',
+    defaultColor: 'Készlet szerint (RAL kérésre)',
+    warrantyUsed: '6 hónap (szerkezet & vízzáróság)',
+    warrantyOneTrip: '2 év (szerkezet & vízzáróság)',
+    warrantyNew: '5 év (szerkezet & vízzáróság)',
+    warrantyTrailer: '2 év (gyártói garancia)',
+    typeStandard: 'Standard',
+    typeHighCube: 'High Cube',
+    typeOpenTop: 'Open Top',
+    typeOpenSide: 'Open Side',
+    typeDoubleDoor: 'Dupla ajtós / Tunnel',
+    typeReefer: 'Hűtőkonténer (Reefer)',
+    typeInsulated: 'Szigetelt',
+    typeOffshore: 'Offshore DNV',
+    typeModular: 'Modulház / Irodakonténer',
+    typeHorseTrailer: 'Lószállító utánfutó',
+    typeBoxTrailer: 'Dobozos utánfutó',
+    typeTipperTrailer: 'Billenőplatós utánfutó',
+    typeTrailer: 'Utánfutó',
+    typeAccessory: 'Kiegészítő / Biztonság',
   },
 };
 

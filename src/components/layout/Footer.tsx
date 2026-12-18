@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import NewsletterFooterForm from './NewsletterFooterForm';
 import LanguageSwitcher from './LanguageSwitcher';
+import CurrencySwitcher from './CurrencySwitcher';
 import CareiLogo from '@/components/brand/CareiLogo';
 import { localizePath } from '@/i18n/config';
 import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
@@ -309,10 +310,16 @@ export default function Footer({
           </div>
         </div>
 
-        {/* Multilingual Language Selector Strip */}
-        <div className="border-t border-slate-800/90 pt-5 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-xs font-semibold text-slate-400">{dict.footer.languageBarLabel}</span>
-          <LanguageSwitcher variant="footer" />
+        {/* Multilingual Language & Currency Selector Strip */}
+        <div className="border-t border-slate-800/90 pt-5 pb-5 flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs font-semibold text-slate-400">{dict.footer.languageBarLabel}</span>
+            <LanguageSwitcher variant="footer" />
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs font-semibold text-slate-400">{dict.footer.currencyBarLabel}</span>
+            <CurrencySwitcher variant="footer" />
+          </div>
         </div>
 
         {/* Bottom Bar: Copyright & Payment Badges */}

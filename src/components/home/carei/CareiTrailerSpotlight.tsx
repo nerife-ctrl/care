@@ -3,9 +3,10 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatEuro, type CareiCatalogItem } from '@/lib/careiCatalog';
+import { type CareiCatalogItem } from '@/lib/careiCatalog';
 import { localizePath } from '@/i18n/config';
 import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface CareiTrailerSpotlightProps {
   trailers: CareiCatalogItem[];
@@ -19,6 +20,7 @@ export default function CareiTrailerSpotlight({
   const locale = useCareiLocale();
   const dict = useCareiDict();
   const ts = dict.trailerSpotlight;
+  const { formatWholePrice } = useCurrency();
 
   const pricedTrailers = trailers.filter((t) => t.price > 0);
   const featuredTrailers = (pricedTrailers.length >= 3 ? pricedTrailers : trailers).slice(0, 3);
@@ -146,7 +148,7 @@ export default function CareiTrailerSpotlight({
                   <div>
                     <span className="text-[11px] text-slate-400 block">{dict.catalog.pricingLabel}</span>
                     <span className="font-display text-xl font-extrabold text-white tabular-nums">
-                      {trailer.price > 0 ? formatEuro(trailer.price) : ts.onQuote}
+                      {trailer.price > 0 ? formatWholePrice(trailer.price) : ts.onQuote}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">

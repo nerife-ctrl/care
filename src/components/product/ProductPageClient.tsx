@@ -6,6 +6,8 @@ import ProductActions from './ProductActions';
 import Link from 'next/link';
 import Image from "next/image";
 import type { ServiceAddonProduct } from '@/lib/services';
+import { useCareiDict } from '@/i18n/useCareiDict';
+import { extractCareiProductSpecs } from '@/lib/productSpecs';
 
 const Star = ({ filled = true }: { filled?: boolean }) => (
   <svg
@@ -27,10 +29,12 @@ interface ProductPageClientProps {
     type: string;
     stock: number | null;
     images: string[];
-    attributes?: { name: string; options: string[] }[];
+    description?: string | null;
+    shortDescription?: string | null;
+    attributes?: { name: string; options: string[] }[] | Record<string, string> | null;
     variations?: { id: string; price: string; stock?: string; image?: string; attributes: Record<string, string> }[];
     brand?: { name: string; logo?: string | null } | null;
-    categories?: { id: string; name: string }[];
+    categories?: { id: string; name: string; slug?: string | null }[];
     tags?: { name: string }[];
     reviews?: { rating: number }[];
     [key: string]: any;
@@ -61,6 +65,16 @@ export default function ProductPageClient({ product, enableBuyNow = false, store
     : 0;
 
   const t = translations;
+  const dict = useCareiDict();
+  const specs = extractCareiProductSpecs(product, dict);
+  const ps = dict.productSpecs;
+
+  const conditionBadgeClass =
+    specs.conditionTone === 'onetrip'
+      ? 'bg-sky-50 text-sky-700 border-sky-200'
+      : specs.conditionTone === 'used'
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
+        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
   return (
     <>
@@ -107,6 +121,68 @@ export default function ProductPageClient({ product, enableBuyNow = false, store
           <span>
             {t?.sold ?? 'Vendido'} <span className="font-semibold text-gray-900">24</span>
           </span>
+        </div>
+
+        {/* Key Specifications (Garantie, Couleur, Type de conteneur, État, Stock) */}
+        <div
+          aria-label={ps.sectionTitle}
+          className="mb-6 rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5 sm:p-4"
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+            {ps.sectionTitle}
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            {/* État */}
+            <div className="rounded-xl bg-white border border-slate-200/80 px-3 py-2.5">
+              <span className="block text-[11px] font-semibold text-slate-500">{ps.conditionLabel}</span>
+              <span
+                className={`mt-1 inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-bold ${conditionBadgeClass}`}
+              >
+                {specs.condition}
+              </span>
+            </div>
+
+            {/* Stock */}
+            <div className="rounded-xl bg-white border border-slate-200/80 px-3 py-2.5">
+              <span className="block text-[11px] font-semibold text-slate-500">{ps.stockLabel}</span>
+              <span
+                className={`mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold ${
+                  specs.inStock ? 'text-emerald-700' : 'text-red-600'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    specs.inStock ? 'bg-emerald-500' : 'bg-red-500'
+                  }`}
+                />
+                <span>{specs.stockText}</span>
+              </span>
+            </div>
+
+            {/* Type de conteneur / modèle */}
+            <div className="rounded-xl bg-white border border-slate-200/80 px-3 py-2.5">
+              <span className="block text-[11px] font-semibold text-slate-500">{specs.typeLabel}</span>
+              <span className="mt-1 block text-xs sm:text-sm font-bold text-[#0B1120]">
+                {specs.typeValue}
+              </span>
+            </div>
+
+            {/* Couleur */}
+            <div className="rounded-xl bg-white border border-slate-200/80 px-3 py-2.5">
+              <span className="block text-[11px] font-semibold text-slate-500">{ps.colorLabel}</span>
+              <span className="mt-1 block text-xs sm:text-sm font-bold text-[#0B1120]">
+                {specs.color}
+              </span>
+            </div>
+
+            {/* Garantie */}
+            <div className="col-span-2 sm:col-span-2 rounded-xl bg-white border border-slate-200/80 px-3 py-2.5">
+              <span className="block text-[11px] font-semibold text-slate-500">{ps.warrantyLabel}</span>
+              <span className="mt-1 block text-xs sm:text-sm font-bold text-[#0B1120]">
+                {specs.warranty}
+              </span>
+            </div>
+          </div>
         </div>
 
         {/* Actions — remonte l'image quand une variation est sélectionnée */}

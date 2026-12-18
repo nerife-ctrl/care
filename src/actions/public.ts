@@ -75,18 +75,8 @@ export async function searchProducts(query: string, categoryId?: string, limit: 
   if (!safeQuery) return [];
 
   const safeLimit = Math.min(Math.max(1, Number(limit) || 5), 20);
-
-  let where: any = {
-    isDeleted: false,
-    OR: [
-      { title: { contains: safeQuery, mode: 'insensitive' } },
-      { description: { contains: safeQuery, mode: 'insensitive' } },
-    ]
-  };
-
-  if (categoryId && categoryId !== 'all' && UUID_REGEX.test(categoryId)) {
-    where.categories = { some: { id: categoryId } };
-  }
+  const { buildProductSearchWhere } = await import('@/lib/productSearch');
+  const where = buildProductSearchWhere(safeQuery, categoryId);
 
   return await prisma.product.findMany({
     where,

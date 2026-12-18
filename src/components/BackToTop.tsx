@@ -32,7 +32,7 @@ export default function BackToTop() {
       {isVisible && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-36 lg:bottom-24 right-4 sm:right-6 z-40 bg-[#0B1120] hover:bg-[#EA580C] text-white border border-slate-700/80 hover:border-[#EA580C] w-11 h-11 rounded-xl shadow-lg shadow-slate-950/25 transition-all hover:-translate-y-0.5 flex items-center justify-center cursor-pointer"
+          className="fixed bottom-[196px] lg:bottom-24 right-4 sm:right-6 z-40 bg-[#0B1120] hover:bg-[#EA580C] text-white border border-slate-700/80 hover:border-[#EA580C] w-11 h-11 rounded-xl shadow-lg shadow-slate-950/25 transition-all hover:-translate-y-0.5 flex items-center justify-center cursor-pointer"
           aria-label={dict.backToTop.ariaLabel}
           title={dict.backToTop.ariaLabel}
         >

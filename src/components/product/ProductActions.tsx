@@ -69,8 +69,8 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
 
   // For variable products, we check if a variation matches the selected attributes
   const isVariable = product.type === 'VARIABLE';
-  const attributes = product.attributes || [];
-  const variations = product.variations || [];
+  const attributes = Array.isArray(product.attributes) ? product.attributes : [];
+  const variations = Array.isArray(product.variations) ? product.variations : [];
 
   let currentVariation: { id: string; price: string; stock?: string; image?: string; attributes: Record<string, string> } | null = null;
   if (isVariable && Object.keys(selectedAttributes).length === attributes.length) {

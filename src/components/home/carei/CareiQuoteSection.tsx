@@ -4,6 +4,10 @@ import React, { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { submitContactMessage } from '@/actions/contact';
 import { localizePath } from '@/i18n/config';
+import {
+  DELIVERY_COUNTRIES,
+  getDefaultCountryCodeForLocale,
+} from '@/lib/deliveryCountries';
 import { useCareiDict, useCareiLocale } from '@/i18n/useCareiDict';
 
 interface CareiQuoteSectionProps {
@@ -24,6 +28,9 @@ export default function CareiQuoteSection({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [deliveryCountry, setDeliveryCountry] = useState(() =>
+    getDefaultCountryCodeForLocale(locale)
+  );
   const [postalCode, setPostalCode] = useState('');
   const [subject, setSubject] = useState(prefilledSubject);
   const [message, setMessage] = useState(prefilledDetails);
@@ -43,15 +50,23 @@ export default function CareiQuoteSection({
     if (isPending) return;
     setFeedback(null);
 
+    const selectedCountryObj = DELIVERY_COUNTRIES.find((c) => c.code === deliveryCountry);
+    const countryLabel = selectedCountryObj
+      ? selectedCountryObj.labels[locale]
+      : deliveryCountry;
+
     const formData = new FormData();
     formData.set('name', name);
     formData.set('email', email);
     formData.set('phone', phone);
     formData.set('subject', subject || q.defaultSubject);
-    formData.set(
-      'message',
-      postalCode ? `${q.postalNotePrefix} ${postalCode}\n\n${message}` : message
-    );
+    const locationLines = [
+      countryLabel ? `${q.countryNotePrefix} ${countryLabel}` : '',
+      postalCode ? `${q.postalNotePrefix} ${postalCode}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    formData.set('message', locationLines ? `${locationLines}\n\n${message}` : message);
 
     startTransition(async () => {
       const res = await submitContactMessage(formData);
@@ -214,19 +229,37 @@ export default function CareiQuoteSection({
                 </div>
               </div>
 
+              <div>
+                <label htmlFor="quote-phone" className="block text-xs font-bold text-slate-700 mb-1.5">
+                  {q.phoneLabel}
+                </label>
+                <input
+                  id="quote-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder={q.phonePlaceholder}
+                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
+                />
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="quote-phone" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    {q.phoneLabel}
+                  <label htmlFor="quote-country" className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {q.countryLabel}
                   </label>
-                  <input
-                    id="quote-phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder={q.phonePlaceholder}
+                  <select
+                    id="quote-country"
+                    value={deliveryCountry}
+                    onChange={(e) => setDeliveryCountry(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-[#EA580C] focus:outline-none transition"
-                  />
+                  >
+                    {DELIVERY_COUNTRIES.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.labels[locale]}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label htmlFor="quote-postal" className="block text-xs font-bold text-slate-700 mb-1.5">

@@ -68,14 +68,21 @@ export function getEligibleShippingMethods<T extends ShippingMethodItem>(
 }
 
 /**
- * Picks the default shipping zone (prioritizes Deutschland / Germany if available).
+ * Picks the default shipping zone (prioritizes France if available).
  */
 export function getDefaultShippingZone<T extends { name: string }>(zones: T[]): T | undefined {
   if (!zones || zones.length === 0) return undefined;
   return (
     zones.find((z) => {
       const n = z.name.trim().toLowerCase();
-      return n === 'deutschland' || n === 'germany' || n === 'allemagne';
+      return (
+        n === 'france' ||
+        n === 'fr' ||
+        n === 'frankreich' ||
+        n === 'frankrig' ||
+        n === 'franciaország' ||
+        n === 'frankrike'
+      );
     }) || zones[0]
   );
 }

@@ -84,6 +84,7 @@ const en: CareiDictionary = {
     ourRanges: 'Our Ranges',
     customerService: 'Customer Service',
     languageLabel: 'Language',
+    currencyLabel: 'Currency',
     categories: {
       maritime: 'Shipping Containers',
       insulated: 'Insulated Containers',
@@ -130,6 +131,7 @@ const en: CareiDictionary = {
       legalNotice: 'Legal Notice',
     },
     languageBarLabel: 'Language:',
+    currencyBarLabel: 'Currency:',
   },
   hero: {
     eyebrow: 'PERMANENT STOCK IN FRANCE • SINCE 2021',
@@ -157,7 +159,7 @@ const en: CareiDictionary = {
     searchBtn: 'Search',
     metrics: [
       { value: '150+', label: 'Inspected units in stock', isDynamicCount: true },
-      { value: '5 to 10 d', label: 'Crane truck delivery' },
+      { value: '5 to 10 d', label: 'Delivery France & Europe' },
       { value: 'ISO & CSC', label: 'Certified structural & watertight quality' },
       { value: 'Since 2021', label: 'Nice HQ • Business & Private' },
     ],
@@ -375,9 +377,13 @@ const en: CareiDictionary = {
         step: '04',
         title: 'Crane Truck Delivery & Placement',
         description:
-          'Dispatched within 5 to 10 business days and craned directly onto your concrete pads or level ground.',
+          'Dispatched within 5 to 10 business days across France and 10 European countries, craned directly onto your concrete pads or level ground.',
       },
     ],
+    europeEyebrow: 'European delivery network',
+    europeTitle: 'Direct delivery across France and 10 European countries',
+    europeSubtitle:
+      'Through our specialized haulage network, we deliver and offload by crane truck in the following countries:',
     checklistEyebrow: 'Prepare your delivery',
     checklistTitle: '3 simple checks before the crane truck arrives',
     checklist: [
@@ -463,6 +469,8 @@ const en: CareiDictionary = {
     emailPlaceholder: 'you@company.com',
     phoneLabel: 'Phone',
     phonePlaceholder: '+33 6 12 34 56 78',
+    countryLabel: 'Delivery Country',
+    countryNotePrefix: 'Delivery Country:',
     postalLabel: 'Delivery Postcode / City',
     postalPlaceholder: '06000 Nice, France',
     postalNotePrefix: 'Delivery Postcode / City:',
@@ -729,7 +737,7 @@ const en: CareiDictionary = {
         topic: 'livraison',
         question: 'What are the container delivery lead times?',
         answer:
-          'In-stock containers, modular cabins and trailers are typically delivered within 5 to 10 business days across France after order confirmation. Custom builds follow the schedule specified on your quote.',
+          'In-stock containers, modular cabins and trailers are typically delivered within 5 to 10 business days across France and Europe after order confirmation. Custom builds follow the schedule specified on your quote.',
       },
       {
         id: 'deroulement-livraison',
@@ -743,7 +751,7 @@ const en: CareiDictionary = {
         topic: 'livraison',
         question: 'Do you deliver across Europe?',
         answer:
-          'Yes. We deliver nationwide in France as well as to Belgium, Switzerland, Luxembourg, Germany, Denmark, Norway, Hungary, Spain, Italy and across continental Europe via our logistics network.',
+          'Yes. In addition to metropolitan France, CAREI CONTAINERS delivers to 10 European countries: Germany, Denmark, Hungary, Slovenia, Belgium, the Netherlands, Spain, Norway, Portugal and Italy via our specialized logistics network.',
       },
       {
         id: 'garanties-produits',
@@ -779,6 +787,38 @@ const en: CareiDictionary = {
   },
   backToTop: {
     ariaLabel: 'Back to top',
+    floatingQuoteLabel: 'Quote',
+  },
+  productSpecs: {
+    sectionTitle: 'Key specifications',
+    warrantyLabel: 'Warranty',
+    colorLabel: 'Color',
+    typeLabel: 'Container type',
+    vehicleTypeLabel: 'Model type',
+    conditionLabel: 'Condition',
+    stockLabel: 'Availability',
+    inStockUnits: '{count} in stock',
+    outOfStock: 'Out of stock',
+    onOrder: 'Made to order',
+    defaultColor: 'Subject to stock (RAL on request)',
+    warrantyUsed: '6 months (structure & watertightness)',
+    warrantyOneTrip: '2 years (structure & watertightness)',
+    warrantyNew: '5 years (structure & watertightness)',
+    warrantyTrailer: '2 years (manufacturer warranty)',
+    typeStandard: 'Standard',
+    typeHighCube: 'High Cube',
+    typeOpenTop: 'Open Top',
+    typeOpenSide: 'Open Side',
+    typeDoubleDoor: 'Double Door / Tunnel',
+    typeReefer: 'Refrigerated (Reefer)',
+    typeInsulated: 'Insulated',
+    typeOffshore: 'Offshore DNV',
+    typeModular: 'Modular Cabin / Bungalow',
+    typeHorseTrailer: 'Horse Trailer',
+    typeBoxTrailer: 'Box Van Trailer',
+    typeTipperTrailer: 'Tipper Trailer',
+    typeTrailer: 'Trailer',
+    typeAccessory: 'Accessory / Security',
   },
 };
 

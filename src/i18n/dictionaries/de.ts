@@ -84,6 +84,7 @@ const de: CareiDictionary = {
     ourRanges: 'Unsere Kategorien',
     customerService: 'Kundenservice',
     languageLabel: 'Sprache',
+    currencyLabel: 'Währung',
     categories: {
       maritime: 'Seecontainer',
       insulated: 'Isolierte Container',
@@ -130,6 +131,7 @@ const de: CareiDictionary = {
       legalNotice: 'Impressum',
     },
     languageBarLabel: 'Sprache:',
+    currencyBarLabel: 'Währung:',
   },
   hero: {
     eyebrow: 'DAUERHAFTER LAGERBESTAND • SEIT 2021',
@@ -157,7 +159,7 @@ const de: CareiDictionary = {
     searchBtn: 'Suchen',
     metrics: [
       { value: '150+', label: 'Geprüfte Einheiten ab Lager', isDynamicCount: true },
-      { value: '5 bis 10 T.', label: 'Kranwagen-Lieferung' },
+      { value: '5 bis 10 T.', label: 'Lieferung Frankreich & Europa' },
       { value: 'ISO & CSC', label: 'Zertifizierte Dichtheit & Statik' },
       { value: 'Seit 2021', label: 'Sitz in Nizza • Gewerbe & Privat' },
     ],
@@ -169,7 +171,7 @@ const de: CareiDictionary = {
     },
     {
       title: 'Kranwagen-Lieferung & Absetzen',
-      description: 'Direkte Positionierung auf Ihrem Grundstück oder Ihrer Baustelle.',
+      description: 'Direkte Positionierung auf Ihrem Grundstück in Frankreich und Europa.',
     },
     {
       title: 'Sichere Zahlung & Finanzierung',
@@ -375,9 +377,13 @@ const de: CareiDictionary = {
         step: '04',
         title: 'Kranwagen-Lieferung & Platzierung',
         description:
-          'Auslieferung in 5 bis 10 Werktagen und zentimetergenaue Platzierung direkt auf Ihrem Grundstück.',
+          'Auslieferung in 5 bis 10 Werktagen in Frankreich und 10 europäischen Ländern inkl. präziser Kranentladung vor Ort.',
       },
     ],
+    europeEyebrow: 'Europäisches Liefernetz',
+    europeTitle: 'Direkte Lieferung in Frankreich und 10 europäische Länder',
+    europeSubtitle:
+      'Über unser spezialisiertes Transportnetz liefern und entladen wir per Kran-LKW in folgenden Ländern:',
     checklistEyebrow: 'Lieferung vorbereiten',
     checklistTitle: '3 einfache Punkte vor Ankunft des Kranwagens',
     checklist: [
@@ -463,6 +469,8 @@ const de: CareiDictionary = {
     emailPlaceholder: 'sie@unternehmen.de',
     phoneLabel: 'Telefon',
     phonePlaceholder: '+33 6 12 34 56 78',
+    countryLabel: 'Lieferland',
+    countryNotePrefix: 'Lieferland:',
     postalLabel: 'PLZ / Lieferort',
     postalPlaceholder: '06000 Nice, Frankreich',
     postalNotePrefix: 'PLZ / Lieferort:',
@@ -729,7 +737,7 @@ const de: CareiDictionary = {
         topic: 'livraison',
         question: 'Wie lang sind die Lieferzeiten?',
         answer:
-          'Lagerware wird in der Regel innerhalb von 5 bis 10 Werktagen geliefert. Bei Sonderumbauten nennen wir den konkreten Fertigstellungstermin direkt im Angebot.',
+          'Lagerware wird in der Regel innerhalb von 5 bis 10 Werktagen in Frankreich und Europa geliefert. Bei Sonderumbauten nennen wir den konkreten Fertigstellungstermin direkt im Angebot.',
       },
       {
         id: 'deroulement-livraison',
@@ -743,7 +751,7 @@ const de: CareiDictionary = {
         topic: 'livraison',
         question: 'Liefern Sie europaweit?',
         answer:
-          'Ja. Wir liefern in ganz Frankreich sowie nach Deutschland, Belgien, Schweiz, Luxemburg, Dänemark, Norwegen, Ungarn, Spanien, Italien und ganz Kontinentaleuropa.',
+          'Ja. Neben Frankreich liefert CAREI CONTAINERS in 10 europäische Länder: Deutschland, Dänemark, Ungarn, Slowenien, Belgien, Niederlande, Spanien, Norwegen, Portugal und Italien.',
       },
       {
         id: 'garanties-produits',
@@ -779,6 +787,38 @@ const de: CareiDictionary = {
   },
   backToTop: {
     ariaLabel: 'Nach oben',
+    floatingQuoteLabel: 'Angebot',
+  },
+  productSpecs: {
+    sectionTitle: 'Wichtige Merkmale',
+    warrantyLabel: 'Garantie',
+    colorLabel: 'Farbe',
+    typeLabel: 'Containertyp',
+    vehicleTypeLabel: 'Modelltyp',
+    conditionLabel: 'Zustand',
+    stockLabel: 'Verfügbarkeit',
+    inStockUnits: '{count} auf Lager',
+    outOfStock: 'Nicht vorrätig',
+    onOrder: 'Auf Bestellung',
+    defaultColor: 'Je nach Bestand (RAL auf Anfrage)',
+    warrantyUsed: '6 Monate (Struktur & Dichtheit)',
+    warrantyOneTrip: '2 Jahre (Struktur & Dichtheit)',
+    warrantyNew: '5 Jahre (Struktur & Dichtheit)',
+    warrantyTrailer: '2 Jahre (Herstellergarantie)',
+    typeStandard: 'Standard',
+    typeHighCube: 'High Cube',
+    typeOpenTop: 'Open Top',
+    typeOpenSide: 'Open Side',
+    typeDoubleDoor: 'Double Door / Tunnel',
+    typeReefer: 'Kühlcontainer (Reefer)',
+    typeInsulated: 'Isoliert',
+    typeOffshore: 'Offshore DNV',
+    typeModular: 'Büro- / Wohncontainer',
+    typeHorseTrailer: 'Pferdeanhänger',
+    typeBoxTrailer: 'Kofferanhänger',
+    typeTipperTrailer: 'Kipperanhänger',
+    typeTrailer: 'Anhänger',
+    typeAccessory: 'Zubehör / Sicherheit',
   },
 };
 

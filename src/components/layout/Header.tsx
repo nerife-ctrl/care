@@ -13,6 +13,7 @@ const SearchModal = dynamic(() => import('@/components/layout/SearchModal'), { s
 const MobileSidebar = dynamic(() => import('@/components/layout/MobileSidebar'), { ssr: false });
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
+import CurrencySwitcher from '@/components/layout/CurrencySwitcher';
 import { getUserRole } from '@/actions/auth';
 import type { ServiceAddonProduct } from '@/lib/services';
 import CareiLogo from '@/components/brand/CareiLogo';
@@ -195,6 +196,7 @@ export default function Header({
                   </Link>
                 ))}
               <LanguageSwitcher variant="topbar" />
+              <CurrencySwitcher variant="topbar" />
             </div>
           </div>
         </div>
@@ -219,12 +221,15 @@ export default function Header({
               </svg>
               <span className="tabular-nums">{displayPhone}</span>
             </a>
-            <Link
-              href={localizePath('/demander-un-devis', locale)}
-              className="font-bold text-[#FB923C] hover:text-white transition shrink-0 whitespace-nowrap"
-            >
-              {dict.header.requestQuote} &rarr;
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <CurrencySwitcher variant="mobilebar" />
+              <Link
+                href={localizePath('/demander-un-devis', locale)}
+                className="font-bold text-[#FB923C] hover:text-white transition shrink-0 whitespace-nowrap"
+              >
+                {dict.header.requestQuote}
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -402,12 +407,9 @@ export default function Header({
               {/* Primary CTA: Demander un devis */}
               <Link
                 href={localizePath('/demander-un-devis', locale)}
-                className="hidden sm:inline-flex items-center gap-2 bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-[13px] font-bold px-4 py-2.5 rounded-xl shadow-sm shadow-orange-600/20 transition whitespace-nowrap"
+                className="hidden sm:inline-flex items-center justify-center bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-[13px] font-bold px-4 py-2.5 rounded-xl shadow-sm shadow-orange-600/20 transition whitespace-nowrap"
               >
                 <span>{dict.header.requestQuote}</span>
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
               </Link>
 
               {/* Mobile menu toggle */}

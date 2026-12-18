@@ -75,6 +75,7 @@ export interface CareiDictionary {
     ourRanges: string;
     customerService: string;
     languageLabel: string;
+    currencyLabel: string;
     categories: {
       maritime: string;
       insulated: string;
@@ -119,6 +120,7 @@ export interface CareiDictionary {
       legalNotice: string;
     };
     languageBarLabel: string;
+    currencyBarLabel: string;
   };
   hero: {
     eyebrow: string;
@@ -241,6 +243,9 @@ export interface CareiDictionary {
     title: string;
     subtitle: string;
     steps: Array<{ step: string; title: string; description: string }>;
+    europeEyebrow: string;
+    europeTitle: string;
+    europeSubtitle: string;
     checklistEyebrow: string;
     checklistTitle: string;
     checklist: string[];
@@ -284,6 +289,8 @@ export interface CareiDictionary {
     emailPlaceholder: string;
     phoneLabel: string;
     phonePlaceholder: string;
+    countryLabel: string;
+    countryNotePrefix: string;
     postalLabel: string;
     postalPlaceholder: string;
     postalNotePrefix: string;
@@ -365,5 +372,37 @@ export interface CareiDictionary {
   };
   backToTop: {
     ariaLabel: string;
+    floatingQuoteLabel: string;
+  };
+  productSpecs: {
+    sectionTitle: string;
+    warrantyLabel: string;
+    colorLabel: string;
+    typeLabel: string;
+    vehicleTypeLabel: string;
+    conditionLabel: string;
+    stockLabel: string;
+    inStockUnits: string;
+    outOfStock: string;
+    onOrder: string;
+    defaultColor: string;
+    warrantyUsed: string;
+    warrantyOneTrip: string;
+    warrantyNew: string;
+    warrantyTrailer: string;
+    typeStandard: string;
+    typeHighCube: string;
+    typeOpenTop: string;
+    typeOpenSide: string;
+    typeDoubleDoor: string;
+    typeReefer: string;
+    typeInsulated: string;
+    typeOffshore: string;
+    typeModular: string;
+    typeHorseTrailer: string;
+    typeBoxTrailer: string;
+    typeTipperTrailer: string;
+    typeTrailer: string;
+    typeAccessory: string;
   };
 }
