@@ -5,13 +5,11 @@ import SafeHTML from '@/components/SafeHTML';
 import { getContactSettings } from '@/actions/contactSettings';
 import ContactPageContent from '@/components/contact/ContactPageContent';
 import HGFPageContent from '@/components/faq/HGFPageContent';
-import ShopPage from '@/app/shop/page';
-import prisma from '@/lib/prisma';
 import { SITE_URL } from '@/lib/site';
 import { getCategoryByPathSegments, getCategoryCanonicalPath } from '@/lib/categories';
 import { Metadata } from 'next';
 
-export const revalidate = 1800;
+export const revalidate = 86400;
 
 const isUuid = (str: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
@@ -27,10 +25,8 @@ const LEGAL_NAV = [
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string[] }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
@@ -93,10 +89,8 @@ export async function generateMetadata({
 
 export default async function CatchAllPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string[] }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { slug } = await params;
   if (!slug || slug.length === 0) {
@@ -254,19 +248,7 @@ export default async function CatchAllPage({
   const category = await getCategoryByPathSegments(slug);
   if (category) {
     const canonicalPath = await getCategoryCanonicalPath(category);
-    const resolvedSearchParams = await searchParams;
-    const queryParams = new URLSearchParams();
-    for (const [key, value] of Object.entries(resolvedSearchParams)) {
-      if (value !== undefined) {
-        if (Array.isArray(value)) {
-          value.forEach(v => queryParams.append(key, v));
-        } else {
-          queryParams.append(key, value);
-        }
-      }
-    }
-    const queryString = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    permanentRedirect(`${canonicalPath}${queryString}`);
+    permanentRedirect(canonicalPath);
   }
 
   // 3. Fallback: Page not found

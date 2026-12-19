@@ -46,77 +46,83 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
   useEffect(() => {
     if (!enabled) return;
 
-    let id = localStorage.getItem('chat_guest_id');
-    if (!id) {
-      id = generateId();
-      localStorage.setItem('chat_guest_id', id);
-    }
-
-    if (guestId !== id) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setGuestId(id);
-    }
-
+    const existingId = localStorage.getItem('chat_guest_id');
     const savedName = localStorage.getItem('chat_guest_name');
     const savedEmail = localStorage.getItem('chat_guest_email');
 
-    if (savedName && savedEmail) {
-      setHasRegistered(true);
+    if (existingId && savedName && savedEmail) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGuestId(existingId);
       setGuestName(savedName);
       setGuestEmail(savedEmail);
+      setHasRegistered(true);
     }
+  }, [enabled]);
 
+  // Hydrate existing chat session ONLY when the user explicitly opens the widget
+  useEffect(() => {
+    if (!enabled || !isOpen || !hasRegistered || !guestId || sessionId) return;
+
+    let cancelled = false;
     const initChat = async () => {
       try {
-        const session = await getOrCreateSession(id as string, savedName || undefined, savedEmail || undefined);
+        const session = await getOrCreateSession(
+          guestId,
+          guestName || undefined,
+          guestEmail || undefined
+        );
+        if (cancelled) return;
         setSessionId(session.id);
-        const msgs = await getSessionMessages(session.id, id as string);
-        setMessages(msgs);
+        const msgs = await getSessionMessages(session.id, guestId);
+        if (!cancelled) {
+          setMessages(msgs);
+        }
       } catch (err) {
-        console.error("Failed to init chat session:", err);
-        // If it fails (e.g., db schema mismatch), reset so they aren't stuck in an invisible broken state
-        setSessionId(null);
+        console.error('Failed to init chat session:', err);
+        if (!cancelled) setSessionId(null);
       }
     };
 
-    if (savedName && savedEmail) {
-      initChat();
-    }
-  }, [enabled, guestId]);
+    initChat();
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, isOpen, hasRegistered, guestId, guestName, guestEmail, sessionId]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!guestName.trim() || !guestEmail.trim()) return;
 
+    const id = guestId || localStorage.getItem('chat_guest_id') || generateId();
+    localStorage.setItem('chat_guest_id', id);
     localStorage.setItem('chat_guest_name', guestName);
     localStorage.setItem('chat_guest_email', guestEmail);
+    setGuestId(id);
     setHasRegistered(true);
 
-    if (guestId) {
-      try {
-        const session = await getOrCreateSession(guestId, guestName, guestEmail);
-        setSessionId(session.id);
-        const msgs = await getSessionMessages(session.id, guestId);
-        setMessages(msgs);
-      } catch (err) {
-        console.error("Failed to create session on register:", err);
-        setSessionId(null);
-        alert(t('connection_error'));
-      }
+    try {
+      const session = await getOrCreateSession(id, guestName, guestEmail);
+      setSessionId(session.id);
+      const msgs = await getSessionMessages(session.id, id);
+      setMessages(msgs);
+    } catch (err) {
+      console.error('Failed to create session on register:', err);
+      setSessionId(null);
+      alert(t('connection_error'));
     }
   };
 
   // Polling for new messages when open (paused when tab is hidden)
   useEffect(() => {
-    if (!isOpen || !sessionId) return;
+    if (!isOpen || !sessionId || !guestId) return;
 
     const interval = setInterval(async () => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      const msgs = await getSessionMessages(sessionId, guestId as string);
+      const msgs = await getSessionMessages(sessionId, guestId);
       if (msgs.length > messages.length) {
         setMessages(msgs);
       }
-    }, 15000); // Poll every 15 seconds while visible
+    }, 20000); // Poll every 20 seconds while open and visible
 
     return () => clearInterval(interval);
   }, [isOpen, sessionId, messages.length, guestId]);

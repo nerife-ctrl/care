@@ -29,24 +29,41 @@ const HIDDEN_SETTING_KEYS = new Set([
 
 function isSensitiveKey(key: string): boolean {
   if (HIDDEN_SETTING_KEYS.has(key)) return true;
+  if (/^PREVIEW_.*_DRAFT$/i.test(key)) return true;
   const upper = key.toUpperCase();
   if (upper.startsWith('NEXT_PUBLIC_')) return false;
   return upper.includes('SECRET') || upper.includes('PASSWORD') || upper.endsWith('_PASS');
 }
 
-// Helper to get raw settings (excluding sensitive payment and service credentials)
+function trimCardImages<T extends { images?: string[] | null }>(items: T[]): T[] {
+  return items.map((item) => ({
+    ...item,
+    images: Array.isArray(item.images) ? item.images.slice(0, 2) : [],
+  }));
+}
+
+// Helper to get raw settings (excluding sensitive credentials and heavy preview drafts)
 async function fetchSettings() {
-  const settingsDb = await prisma.setting.findMany();
+  const settingsDb = await prisma.setting.findMany({
+    where: {
+      NOT: {
+        AND: [
+          { key: { startsWith: 'PREVIEW_' } },
+          { key: { endsWith: '_DRAFT' } },
+        ],
+      },
+    },
+  });
   return settingsDb
     .filter(s => !isSensitiveKey(s.key))
     .reduce((acc, s) => ({ ...acc, [s.key]: s.value }), {} as Record<string, string>);
 }
 
-// Cached version of settings
+// Cached version of settings (24h TTL; instantly invalidated via updateTag('settings'))
 export const getCachedSettings = unstable_cache(
   async () => fetchSettings(),
   ['global-settings'],
-  { tags: ['settings'], revalidate: 3600 }
+  { tags: ['settings'], revalidate: 86400 }
 );
 
 // We need a helper for dynamic tags per slug since unstable_cache tags must be statically defined in the wrapper
@@ -187,7 +204,7 @@ export const getCachedProductBySlug = async (slug: string) => {
       };
     },
     ['product-details', decodedSlug.toLowerCase()],
-    { tags: ['products', `product-${decodedSlug.toLowerCase()}`], revalidate: 3600 }
+    { tags: ['products', `product-${decodedSlug.toLowerCase()}`], revalidate: 86400 }
   )();
 };
 
@@ -197,8 +214,8 @@ export const getCachedRelatedProducts = async (categoryIds: string[], excludePro
   // and select lightweight card fields only (never transfer full HTML descriptions or variation JSON)
   const sortedIds = [...categoryIds].sort();
   const pool = await unstable_cache(
-    async () =>
-      prisma.product.findMany({
+    async () => {
+      const items = await prisma.product.findMany({
         where: {
           isDeleted: false,
           categories: { some: { id: { in: sortedIds } } },
@@ -206,9 +223,11 @@ export const getCachedRelatedProducts = async (categoryIds: string[], excludePro
         select: PRODUCT_CARD_SELECT,
         orderBy: { createdAt: 'desc' },
         take: 6,
-      }),
+      });
+      return trimCardImages(items);
+    },
     ['related-products-by-cat', sortedIds.join(',')],
-    { tags: ['products'], revalidate: 3600 }
+    { tags: ['products'], revalidate: 86400 }
   )();
 
   return pool.filter((p) => p.id !== excludeProductId).slice(0, 4);
@@ -246,25 +265,31 @@ export const ARTICLE_CARD_SELECT = {
 
 // Caching for Homepage best sellers
 export const getCachedBestSellers = unstable_cache(
-  async () => prisma.product.findMany({
-    where: { isBestSeller: true, isDeleted: false },
-    take: 8,
-    select: PRODUCT_CARD_SELECT
-  }),
+  async () => {
+    const items = await prisma.product.findMany({
+      where: { isBestSeller: true, isDeleted: false },
+      take: 8,
+      select: PRODUCT_CARD_SELECT
+    });
+    return trimCardImages(items);
+  },
   ['home-best-sellers'],
-  { tags: ['products'], revalidate: 3600 }
+  { tags: ['products'], revalidate: 86400 }
 );
 
 // Caching for Homepage latest products
 export const getCachedLatestProducts = unstable_cache(
-  async () => prisma.product.findMany({
-    where: { isDeleted: false },
-    take: 8,
-    orderBy: { createdAt: 'desc' },
-    select: PRODUCT_CARD_SELECT
-  }),
+  async () => {
+    const items = await prisma.product.findMany({
+      where: { isDeleted: false },
+      take: 8,
+      orderBy: { createdAt: 'desc' },
+      select: PRODUCT_CARD_SELECT
+    });
+    return trimCardImages(items);
+  },
   ['home-latest-products'],
-  { tags: ['products'], revalidate: 3600 }
+  { tags: ['products'], revalidate: 86400 }
 );
 
 // Caching categories tree (only categories with >0 products, structured hierarchically)
@@ -340,7 +365,7 @@ export const getCachedCategoriesTree = unstable_cache(
     return result;
   },
   ['header-categories-with-products'],
-  { tags: ['categories', 'products'], revalidate: 3600 }
+  { tags: ['categories', 'products'], revalidate: 86400 }
 );
 
 export const getCachedProductCounts = unstable_cache(
@@ -353,7 +378,7 @@ export const getCachedProductCounts = unstable_cache(
     return { newCount, hotCount, saleCount };
   },
   ['layout-product-counts'],
-  { tags: ['products'], revalidate: 3600 }
+  { tags: ['products'], revalidate: 86400 }
 );
 
 // Slugs for homepage section feeds
@@ -407,7 +432,7 @@ function formatCardProduct(p: any) {
     slug: p.slug,
     price: p.price,
     compareAtPrice: p.compareAtPrice,
-    images: p.images || [],
+    images: Array.isArray(p.images) ? p.images.slice(0, 2) : [],
     discountLabel: p.discountLabel || (p.compareAtPrice && p.compareAtPrice > p.price ? `-${Math.round(((p.compareAtPrice - p.price) / p.compareAtPrice) * 100)}%` : null),
     categorySlug: p.categories[0]?.slug || '',
     categoryName: p.categories[0]?.name || '',
@@ -511,7 +536,7 @@ export const getCachedHomepageProducts = unstable_cache(
     return { formattedProducts, promoProducts, grossProducts, kleinProducts, gamingProducts };
   },
   ['homepage-products-feed'],
-  { tags: ['products'], revalidate: 3600 }
+  { tags: ['products'], revalidate: 86400 }
 );
 
 // High-performance cached shop filter metadata (categories count, price range, brands count, card style)
@@ -568,7 +593,7 @@ export const getCachedShopFilterMetadata = unstable_cache(
     };
   },
   ['shop-filter-metadata'],
-  { tags: ['products', 'categories', 'brands', 'settings'], revalidate: 3600 }
+  { tags: ['products', 'categories', 'brands', 'settings'], revalidate: 86400 }
 );
 
 // Caching for public blog article previews (excludes heavy content field)
@@ -582,7 +607,7 @@ export const getCachedArticles = unstable_cache(
     });
   },
   ['public-articles-list'],
-  { tags: ['articles'], revalidate: 3600 }
+  { tags: ['articles'], revalidate: 86400 }
 );
 
 // Caching for active shipping zones & methods (used on /checkout and /cart)
@@ -607,16 +632,16 @@ export const getCachedShippingZones = unstable_cache(
       orderBy: { name: 'asc' },
     });
 
-    // Put Deutschland first in the list for convenience
+    // Put France first in the list for convenience
     return [...zones].sort((a, b) => {
-      const aIsDe = a.name.trim().toLowerCase() === 'deutschland' ? 0 : 1;
-      const bIsDe = b.name.trim().toLowerCase() === 'deutschland' ? 0 : 1;
-      if (aIsDe !== bIsDe) return aIsDe - bIsDe;
+      const aIsFr = ['france', 'fr'].includes(a.name.trim().toLowerCase()) ? 0 : 1;
+      const bIsFr = ['france', 'fr'].includes(b.name.trim().toLowerCase()) ? 0 : 1;
+      if (aIsFr !== bIsFr) return aIsFr - bIsFr;
       return a.name.localeCompare(b.name);
     });
   },
   ['active-shipping-zones'],
-  { tags: ['shipping'], revalidate: 3600 }
+  { tags: ['shipping'], revalidate: 86400 }
 );
 
 // Caching for optional appliance service products (installation + old appliance pickup)
@@ -658,7 +683,7 @@ export const getCachedServiceProducts = unstable_cache(
       });
   },
   ['appliance-service-addons'],
-  { tags: ['products'], revalidate: 3600 }
+  { tags: ['products'], revalidate: 86400 }
 );
 
 // Cached CAREI CONTAINERS homepage feed (products, category counts, approved reviews)
@@ -714,8 +739,258 @@ export const getCachedCareiHomepageData = unstable_cache(
       }),
     ]);
 
-    return { products, categories, reviews };
+    return { products: trimCardImages(products), categories, reviews };
   },
   ['carei-homepage-data'],
-  { tags: ['products', 'categories', 'reviews'], revalidate: 1800 }
+  { tags: ['products', 'categories', 'reviews'], revalidate: 86400 }
+);
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export interface ShopProductsQuery {
+  categories?: string[];
+  brands?: string[];
+  minPrice?: number;
+  maxPrice?: number;
+  ratings?: number[];
+  sort?: string;
+  page?: number;
+  limit?: number;
+}
+
+export async function getCachedShopProducts(query: ShopProductsQuery) {
+  const normCategories = Array.from(new Set((query.categories || []).map((c) => c.trim()).filter(Boolean))).sort();
+  const normBrands = Array.from(new Set((query.brands || []).map((b) => b.trim()).filter(Boolean))).sort();
+  const normRatings = Array.from(
+    new Set((query.ratings || []).filter((n) => Number.isFinite(n) && n >= 0 && n <= 5))
+  ).sort((a, b) => a - b);
+  const normMin = typeof query.minPrice === 'number' && Number.isFinite(query.minPrice) ? query.minPrice : null;
+  const normMax = typeof query.maxPrice === 'number' && Number.isFinite(query.maxPrice) ? query.maxPrice : null;
+  const normSort = query.sort === 'price_asc' || query.sort === 'price_desc' ? query.sort : 'newest';
+  const normPage = Math.min(Math.max(1, Math.floor(Number(query.page) || 1)), 200);
+  const normLimit = Math.min(Math.max(1, Math.floor(Number(query.limit) || 12)), 48);
+
+  const cacheKey = JSON.stringify({
+    c: normCategories,
+    b: normBrands,
+    min: normMin,
+    max: normMax,
+    r: normRatings,
+    s: normSort,
+    p: normPage,
+    l: normLimit,
+  });
+
+  return unstable_cache(
+    async () => {
+      const where: any = { isDeleted: false };
+
+      if (normCategories.length > 0) {
+        const catUuids = normCategories.filter((s) => UUID_REGEX.test(s));
+        const catSlugs = normCategories.filter((s) => !UUID_REGEX.test(s));
+        const catConditions: any[] = [];
+        if (catSlugs.length > 0) catConditions.push({ slug: { in: catSlugs } });
+        if (catUuids.length > 0) catConditions.push({ id: { in: catUuids } });
+        if (catConditions.length > 0) {
+          where.categories = { some: { OR: catConditions } };
+        }
+      }
+
+      if (normBrands.length > 0) {
+        const brandUuids = normBrands.filter((s) => UUID_REGEX.test(s));
+        const brandSlugs = normBrands.filter((s) => !UUID_REGEX.test(s));
+        const brandConditions: any[] = [];
+        if (brandSlugs.length > 0) {
+          brandConditions.push({ slug: { in: brandSlugs } });
+          brandConditions.push({ name: { in: brandSlugs } });
+        }
+        if (brandUuids.length > 0) brandConditions.push({ id: { in: brandUuids } });
+        if (brandConditions.length > 0) {
+          where.brand = { OR: brandConditions };
+        }
+      }
+
+      if (normMin !== null || normMax !== null) {
+        where.price = {};
+        if (normMin !== null) where.price.gte = normMin;
+        if (normMax !== null) where.price.lte = normMax;
+      }
+
+      let orderBy: any = { createdAt: 'desc' };
+      if (normSort === 'price_asc') orderBy = { price: 'asc' };
+      if (normSort === 'price_desc') orderBy = { price: 'desc' };
+
+      const startIndex = (normPage - 1) * normLimit;
+
+      if (normRatings.length > 0) {
+        // Strictly bounded in-memory filter (never run unbounded findMany)
+        const products = await prisma.product.findMany({
+          where,
+          select: PRODUCT_CARD_SELECT,
+          orderBy,
+          take: 250,
+        });
+
+        const filtered = products.filter((p) => {
+          const avg =
+            p.reviews.length > 0
+              ? p.reviews.reduce((acc, curr) => acc + curr.rating, 0) / p.reviews.length
+              : 0;
+          const roundedAvg = Math.round(avg);
+          return normRatings.includes(roundedAvg) || (normRatings.includes(0) && p.reviews.length === 0);
+        });
+
+        return {
+          totalResults: filtered.length,
+          items: trimCardImages(filtered.slice(startIndex, startIndex + normLimit)),
+          page: normPage,
+          limit: normLimit,
+        };
+      }
+
+      const [count, items] = await Promise.all([
+        prisma.product.count({ where }),
+        prisma.product.findMany({
+          where,
+          select: PRODUCT_CARD_SELECT,
+          orderBy,
+          skip: startIndex,
+          take: normLimit,
+        }),
+      ]);
+
+      return {
+        totalResults: count,
+        items: trimCardImages(items),
+        page: normPage,
+        limit: normLimit,
+      };
+    },
+    ['shop-products', cacheKey],
+    { tags: ['products', 'categories', 'brands'], revalidate: 86400 }
+  )();
+}
+
+export const getCachedHotProducts = unstable_cache(
+  async () => {
+    const items = await prisma.product.findMany({
+      where: { isDeleted: false },
+      select: PRODUCT_CARD_SELECT,
+      orderBy: { orderItems: { _count: 'desc' } },
+      take: 40,
+    });
+    return trimCardImages(items);
+  },
+  ['public-hot-products'],
+  { tags: ['products'], revalidate: 86400 }
+);
+
+export const getCachedNewProducts = unstable_cache(
+  async () => {
+    const items = await prisma.product.findMany({
+      where: { isDeleted: false },
+      select: PRODUCT_CARD_SELECT,
+      orderBy: { createdAt: 'desc' },
+      take: 24,
+    });
+    return trimCardImages(items);
+  },
+  ['public-new-products'],
+  { tags: ['products'], revalidate: 86400 }
+);
+
+export const getCachedSaleProducts = unstable_cache(
+  async () => {
+    const items = await prisma.product.findMany({
+      where: {
+        compareAtPrice: { not: null },
+        isDeleted: false,
+      },
+      select: PRODUCT_CARD_SELECT,
+      orderBy: { updatedAt: 'desc' },
+      take: 48,
+    });
+    return trimCardImages(items);
+  },
+  ['public-sale-products'],
+  { tags: ['products'], revalidate: 86400 }
+);
+
+export const getCachedBlogArticlesIndex = unstable_cache(
+  async () => {
+    return prisma.article.findMany({
+      where: { isPublished: true },
+      select: ARTICLE_CARD_SELECT,
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+  },
+  ['public-blog-articles-index'],
+  { tags: ['articles'], revalidate: 86400 }
+);
+
+export const getCachedBlogArticlesByQuery = async (rawQuery: string) => {
+  const q = String(rawQuery || '').trim().toLowerCase().slice(0, 80);
+  if (!q) {
+    const all = await getCachedBlogArticlesIndex();
+    return all.slice(0, 30);
+  }
+  return unstable_cache(
+    async () =>
+      prisma.article.findMany({
+        where: {
+          isPublished: true,
+          title: { contains: q, mode: 'insensitive' },
+        },
+        select: ARTICLE_CARD_SELECT,
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+      }),
+    ['public-blog-articles-search', q],
+    { tags: ['articles'], revalidate: 86400 }
+  )();
+};
+
+export const getCachedRecentBlogComments = async (take: number = 5) => {
+  const safeTake = Math.min(Math.max(1, Number(take) || 5), 20);
+  return unstable_cache(
+    async () =>
+      prisma.articleComment.findMany({
+        where: { isApproved: true },
+        take: safeTake,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          author: true,
+          createdAt: true,
+          article: {
+            select: { slug: true, title: true },
+          },
+        },
+      }),
+    ['public-blog-recent-comments', String(safeTake)],
+    { tags: ['articles'], revalidate: 86400 }
+  )();
+};
+
+export const getCachedRssArticles = unstable_cache(
+  async () => {
+    return prisma.article.findMany({
+      where: { isPublished: true },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        content: true,
+        excerpt: true,
+        image: true,
+        authorName: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
+  },
+  ['public-rss-articles'],
+  { tags: ['articles'], revalidate: 86400 }
 );

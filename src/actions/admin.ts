@@ -42,6 +42,8 @@ export async function createBrandAction(formData: FormData, logoUrl?: string) {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
   try {
     const brand = await prisma.brand.create({ data: { name, slug, logo: logoUrl || null } });
+    refreshCacheTag('brands');
+    refreshCacheTag('products');
     revalidatePath('/admin/products');
     return { success: true, brand };
   } catch (error) {
@@ -60,6 +62,8 @@ export async function updateBrand(id: string, formData: FormData, logoUrl?: stri
     const data: any = { name, slug };
     if (logoUrl !== undefined) data.logo = logoUrl;
     await prisma.brand.update({ where: { id }, data });
+    refreshCacheTag('brands');
+    refreshCacheTag('products');
     revalidatePath('/admin/brands');
     return { success: true };
   } catch (error) {
@@ -71,6 +75,8 @@ export async function deleteBrand(id: string) {
   await requireAdmin();
   try {
     await prisma.brand.delete({ where: { id } });
+    refreshCacheTag('brands');
+    refreshCacheTag('products');
     revalidatePath('/admin/brands');
     return { success: true };
   } catch (error) {
@@ -82,6 +88,8 @@ export async function bulkDeleteBrands(ids: string[]) {
   await requireAdmin();
   try {
     await prisma.brand.deleteMany({ where: { id: { in: ids } } });
+    refreshCacheTag('brands');
+    refreshCacheTag('products');
     revalidatePath('/admin/brands');
     return { success: true };
   } catch (error) {
@@ -105,6 +113,7 @@ export async function createTag(formData: FormData) {
   slug = slug ? slug.toLowerCase().replace(/[^a-z0-9]+/g, '-') : name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   try {
     await prisma.tag.create({ data: { name, slug } });
+    refreshCacheTag('products');
     revalidatePath('/admin/tags');
     return { success: true };
   } catch (error) {
@@ -118,6 +127,7 @@ export async function updateTag(id: string, name: string, slug: string) {
   const finalSlug = slug ? slug.toLowerCase().replace(/[^a-z0-9]+/g, '-') : name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   try {
     await prisma.tag.update({ where: { id }, data: { name, slug: finalSlug } });
+    refreshCacheTag('products');
     revalidatePath('/admin/tags');
     return { success: true };
   } catch (error) {
@@ -129,6 +139,7 @@ export async function deleteTag(id: string) {
   await requireAdmin();
   try {
     await prisma.tag.delete({ where: { id } });
+    refreshCacheTag('products');
     revalidatePath('/admin/tags');
     return { success: true };
   } catch (error) {
@@ -140,6 +151,7 @@ export async function bulkDeleteTags(ids: string[]) {
   await requireAdmin();
   try {
     await prisma.tag.deleteMany({ where: { id: { in: ids } } });
+    refreshCacheTag('products');
     revalidatePath('/admin/tags');
     return { success: true };
   } catch (error) {

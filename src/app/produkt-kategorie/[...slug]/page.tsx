@@ -4,14 +4,12 @@ import { SITE_URL } from '@/lib/site';
 import { getCategoryByPathSegments, getCategoryCanonicalPath } from '@/lib/categories';
 import { Metadata } from 'next';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string[] }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";

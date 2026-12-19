@@ -3,8 +3,10 @@ import { unstable_cache } from 'next/cache';
 import prisma from '@/lib/prisma';
 import BlogSidebar from '@/components/blog/BlogSidebar';
 import CommentForm from '@/components/blog/CommentForm';
-import { getRecentComments } from '@/actions/blog';
-import { ARTICLE_CARD_SELECT } from '@/lib/cache';
+import {
+  getCachedBlogArticlesIndex,
+  getCachedRecentBlogComments,
+} from '@/lib/cache';
 import SafeHTML from '@/components/SafeHTML';
 import Link from 'next/link';
 import { getTranslations, getLocale } from 'next-intl/server';
@@ -14,7 +16,7 @@ import { safeJsonLd } from '@/lib/security';
 import { SITE_URL } from '@/lib/site';
 import Image from "next/image";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const getCachedPublishedArticle = (slug: string) =>
   unstable_cache(
@@ -32,7 +34,7 @@ const getCachedPublishedArticle = (slug: string) =>
       return article;
     },
     ['public-blog-article', slug.toLowerCase()],
-    { tags: ['articles'], revalidate: 3600 }
+    { tags: ['articles'], revalidate: 86400 }
   )();
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -78,26 +80,25 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     notFound();
   }
 
-  const [recentArticles, recentComments, relatedPosts, nextPost] = await Promise.all([
-    prisma.article.findMany({
-      where: { isPublished: true, id: { not: article.id } },
-      orderBy: { createdAt: 'desc' },
-      take: 5,
-      select: { id: true, title: true, slug: true }
-    }),
-    getRecentComments(5),
-    prisma.article.findMany({
-      where: { isPublished: true, id: { not: article.id } },
-      orderBy: { createdAt: 'desc' },
-      take: 2,
-      select: ARTICLE_CARD_SELECT,
-    }),
-    prisma.article.findFirst({
-      where: { isPublished: true, createdAt: { gt: new Date(article.createdAt) } },
-      orderBy: { createdAt: 'asc' },
-      select: { id: true, title: true, slug: true },
-    }),
+  const [allArticles, recentComments] = await Promise.all([
+    getCachedBlogArticlesIndex(),
+    getCachedRecentBlogComments(5),
   ]);
+
+  const otherArticles = allArticles.filter((a) => a.id !== article.id);
+  const recentArticles = otherArticles.slice(0, 5).map((a) => ({
+    id: a.id,
+    title: a.title,
+    slug: a.slug,
+  }));
+  const relatedPosts = otherArticles.slice(0, 2);
+  const articleCreatedTime = new Date(article.createdAt).getTime();
+  const nextCandidate = otherArticles
+    .filter((a) => new Date(a.createdAt).getTime() > articleCreatedTime)
+    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())[0];
+  const nextPost = nextCandidate
+    ? { id: nextCandidate.id, title: nextCandidate.title, slug: nextCandidate.slug }
+    : null;
 
   const baseUrl = SITE_URL;
   const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'CAREI CONTAINERS';

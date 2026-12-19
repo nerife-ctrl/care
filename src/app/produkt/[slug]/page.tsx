@@ -22,7 +22,7 @@ import { SITE_URL } from '@/lib/site';
 import Image from "next/image";
 
 // Enable 1-hour ISR caching at the edge for all 1,600+ product pages (massive Postgres egress reduction)
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

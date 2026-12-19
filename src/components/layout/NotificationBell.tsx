@@ -16,6 +16,7 @@ export default function NotificationBell({ isAdmin = false, userId }: Notificati
   const [isOpen, setIsOpen] = useState(false);
   const [guestId, setGuestId] = useState<string | undefined>(undefined);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const lastFetchedAtRef = useRef<number>(0);
   const t = useTranslations('Notifications');
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
@@ -35,12 +36,14 @@ export default function NotificationBell({ isAdmin = false, userId }: Notificati
   useEffect(() => {
     if (!isAdmin && !userId) {
       const gId = localStorage.getItem('chat_guest_id');
-      if (gId) setGuestId(gId);
+      const gEmail = localStorage.getItem('chat_guest_email');
+      if (gId && gEmail) setGuestId(gId);
     }
   }, [isAdmin, userId]);
 
   const fetchNotifications = async () => {
     try {
+      lastFetchedAtRef.current = Date.now();
       let data: Notification[] = [];
       if (isAdmin) {
         data = await getAdminNotifications();
@@ -74,7 +77,7 @@ export default function NotificationBell({ isAdmin = false, userId }: Notificati
     if (!isAdmin && !userId && !guestId) return;
 
     fetchNotifications();
-    const pollMs = isAdmin ? 45000 : 60000;
+    const pollMs = isAdmin ? 60000 : 120000;
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
       fetchNotifications();
@@ -82,7 +85,9 @@ export default function NotificationBell({ isAdmin = false, userId }: Notificati
 
     const onVisible = () => {
       if (typeof document !== 'undefined' && !document.hidden) {
-        fetchNotifications();
+        if (Date.now() - lastFetchedAtRef.current >= 30000) {
+          fetchNotifications();
+        }
       }
     };
     document.addEventListener('visibilitychange', onVisible);

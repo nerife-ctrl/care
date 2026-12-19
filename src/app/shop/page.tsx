@@ -1,15 +1,16 @@
-import prisma from '@/lib/prisma';
 import ProductCard from '@/components/shop/ProductCard';
 import ShopFilters from '@/components/shop/ShopFilters';
 import ShopSort from '@/components/shop/ShopSort';
 import ShopPagination from '@/components/shop/ShopPagination';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { getCachedShopFilterMetadata } from '@/lib/cache';
+import { getCachedShopFilterMetadata, getCachedShopProducts } from '@/lib/cache';
 import { getCachedAllCategories } from '@/lib/categories';
 import { SITE_URL } from '@/lib/site';
 import { buildHreflangAlternates, localizePath, normalizeLocale } from '@/i18n/config';
 import { getCareiDictionary } from '@/i18n/dictionaries';
+
+export const revalidate = 86400;
 
 const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "CAREI CONTAINERS";
 
@@ -87,128 +88,37 @@ export default async function ShopPage({
   const ratings = Array.isArray(ratingParams) ? ratingParams.map(Number) : ratingParams ? [Number(ratingParams)] : [];
 
   const sort = params.sort as string;
-  const page = params.page ? parseInt(params.page as string) : 1;
+  const page = Math.min(Math.max(1, params.page ? parseInt(params.page as string, 10) || 1 : 1), 200);
   const limit = 12;
 
-  // Build Prisma where clause
-  const where: any = {
-    isDeleted: false,
-  };
+  // High-performance cached shop filter metadata & 24h cached catalog query
+  const [
+    {
+      allCategories,
+      globalMinPrice,
+      globalMaxPrice,
+      allBrands,
+      cardStyle,
+      borderColor
+    },
+    shopResult
+  ] = await Promise.all([
+    getCachedShopFilterMetadata(),
+    getCachedShopProducts({
+      categories,
+      brands: brandsFilter,
+      minPrice,
+      maxPrice,
+      ratings,
+      sort,
+      page,
+      limit,
+    }),
+  ]);
 
-  if (categories.length > 0) {
-    const catUuids = categories.filter(isUuid);
-    const catSlugs = categories.filter(s => !isUuid(s));
-    const catConditions: any[] = [];
-    if (catSlugs.length > 0) catConditions.push({ slug: { in: catSlugs } });
-    if (catUuids.length > 0) catConditions.push({ id: { in: catUuids } });
-
-    if (catConditions.length > 0) {
-      where.categories = {
-        some: {
-          OR: catConditions
-        }
-      };
-    }
-  }
-
-  if (brandsFilter.length > 0) {
-    const brandUuids = brandsFilter.filter(isUuid);
-    const brandSlugs = brandsFilter.filter(s => !isUuid(s));
-    const brandConditions: any[] = [];
-    if (brandSlugs.length > 0) {
-      brandConditions.push({ slug: { in: brandSlugs } });
-      brandConditions.push({ name: { in: brandSlugs } });
-    }
-    if (brandUuids.length > 0) {
-      brandConditions.push({ id: { in: brandUuids } });
-    }
-
-    if (brandConditions.length > 0) {
-      where.brand = {
-        OR: brandConditions
-      };
-    }
-  }
-
-  if (minPrice !== undefined || maxPrice !== undefined) {
-    where.price = {};
-    if (minPrice !== undefined && !isNaN(minPrice)) where.price.gte = minPrice;
-    if (maxPrice !== undefined && !isNaN(maxPrice)) where.price.lte = maxPrice;
-  }
-
-  // High-performance cached shop filter metadata (categories with counts, price min/max, brands with counts, card style)
-  const {
-    allCategories,
-    globalMinPrice,
-    globalMaxPrice,
-    allBrands,
-    cardStyle,
-    borderColor
-  } = await getCachedShopFilterMetadata();
-
-  // Since filtering by average rating requires relation aggregation not directly supported 
-  // in a simple where clause, we fetch products and filter in memory if ratings filter is active.
-  // For sorting, we can do it in Prisma.
-  let orderBy: any = { createdAt: 'desc' }; // default 'newest'
-  if (sort === 'price_asc') orderBy = { price: 'asc' };
-  if (sort === 'price_desc') orderBy = { price: 'desc' };
-
-  // Pagination bounds
-  const startIndex = (page - 1) * limit;
-
-  // Selected card fields only — strictly excludes massive HTML descriptions, variations and attributes
-  // to avoid consuming tens of megabytes of Supabase egress bandwidth per query
-  const productCardSelect = {
-    id: true,
-    title: true,
-    slug: true,
-    price: true,
-    compareAtPrice: true,
-    images: true,
-    discountLabel: true,
-    isBestSeller: true,
-    categories: { select: { name: true, slug: true } },
-    reviews: { select: { rating: true } }
-  };
-
-  let totalResults = 0;
-  let paginatedProducts: any[] = [];
-
-  if (ratings.length > 0) {
-    // When rating filter is explicitly selected, fetch minimal fields and filter in memory
-    const products = await prisma.product.findMany({
-      where,
-      select: productCardSelect,
-      orderBy
-    });
-
-    const filtered = products.filter(p => {
-      const avg = p.reviews.length > 0
-        ? p.reviews.reduce((acc, curr) => acc + curr.rating, 0) / p.reviews.length
-        : 0;
-      const roundedAvg = Math.round(avg);
-      return ratings.includes(roundedAvg) || (ratings.includes(0) && p.reviews.length === 0);
-    });
-
-    totalResults = filtered.length;
-    paginatedProducts = filtered.slice(startIndex, startIndex + limit);
-  } else {
-    // High-performance direct database pagination (99.9% egress bandwidth reduction)
-    // Only 12 lightweight rows are transferred from PostgreSQL instead of downloading the entire catalog
-    const [count, items] = await Promise.all([
-      prisma.product.count({ where }),
-      prisma.product.findMany({
-        where,
-        select: productCardSelect,
-        orderBy,
-        skip: startIndex,
-        take: limit
-      })
-    ]);
-
-    totalResults = count;
-    paginatedProducts = items;
-  }
+  const startIndex = (shopResult.page - 1) * shopResult.limit;
+  const totalResults = shopResult.totalResults;
+  const paginatedProducts = shopResult.items;
 
   const totalPages = Math.ceil(totalResults / limit);
   const endIndex = Math.min(startIndex + limit, totalResults);

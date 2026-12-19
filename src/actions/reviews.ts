@@ -103,6 +103,7 @@ export async function toggleReviewApproval(reviewId: string, isApproved: boolean
   });
 
   updateTag('products');
+  updateTag('reviews');
   if (review?.product?.slug) {
     updateTag(`product-${review.product.slug.toLowerCase()}`);
     revalidatePath(`/produkt/${review.product.slug}`, 'page');
@@ -135,6 +136,7 @@ export async function updateReview(reviewId: string, rating: number, comment: st
   });
 
   updateTag('products');
+  updateTag('reviews');
   if (review?.product?.slug) {
     updateTag(`product-${review.product.slug.toLowerCase()}`);
     revalidatePath(`/produkt/${review.product.slug}`, 'page');
@@ -160,6 +162,7 @@ export async function deleteReview(reviewId: string) {
   });
 
   updateTag('products');
+  updateTag('reviews');
   if (review?.product?.slug) {
     updateTag(`product-${review.product.slug.toLowerCase()}`);
     revalidatePath(`/produkt/${review.product.slug}`, 'page');

@@ -202,14 +202,9 @@ export async function loginAdmin(formData: FormData) {
 export async function getUserRole() {
   try {
     const session = await getSessionFromCookies();
-    if (!session) return null;
-    const dbUser = await prisma.user.findUnique({
-      where: { id: session.uid },
-      select: { role: true },
-    });
-    if (dbUser) return dbUser.role;
+    return session?.role ?? null;
   } catch (e) {
     console.error('Error fetching user role', e);
+    return null;
   }
-  return null;
 }

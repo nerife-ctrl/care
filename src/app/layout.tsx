@@ -8,9 +8,8 @@ import StoreLayout from "@/components/layout/StoreLayout";
 import ThemeProvider from "@/components/layout/ThemeProvider";
 import ZoomController from "@/components/layout/ZoomController";
 import GoogleAnalytics from "@/components/layout/GoogleAnalytics";
-import { NextIntlClientProvider } from "next-intl";
+import CareiLocaleProvider from "@/components/providers/CareiLocaleProvider";
 import { getMessages, getLocale } from "next-intl/server";
-import { headers } from "next/headers";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Toaster } from "react-hot-toast";
 import {
@@ -52,21 +51,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = normalizeLocale(rawLocale);
   const dict = await getCareiDictionary(locale);
 
-  let currentPath = "/";
-  try {
-    const h = await headers();
-    currentPath = h.get("x-pathname") || "/";
-  } catch {
-    currentPath = "/";
-  }
-
   const faviconUrl = settingsMap["FAVICON_IMAGE"];
   const title = settingsMap["HOME_META_TITLE"] || dict.seo.homeTitle;
   const description = settingsMap["HOME_META_DESCRIPTION"] || dict.seo.homeDescription;
   const ogImage = settingsMap["HEADER_LOGO_IMAGE"] || "/images/carei/carei-containers-logo-dark.png";
 
   const baseUrl = SITE_URL;
-  const canonicalUrl = `${baseUrl.replace(/\/$/, "")}${localizePath(currentPath, locale)}`;
+  const canonicalUrl = `${baseUrl.replace(/\/$/, "")}${localizePath("/", locale)}`;
 
   const googleRaw = settingsMap["GOOGLE_SITE_VERIFICATION"]?.trim();
   const bingRaw = (settingsMap["BING_SITE_VERIFICATION"] || settingsMap["MSVALIDATE_01"])?.trim();
@@ -90,7 +81,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     alternates: {
       canonical: canonicalUrl,
-      languages: buildHreflangAlternates(baseUrl, currentPath),
+      languages: buildHreflangAlternates(baseUrl, "/"),
     },
     openGraph: {
       title,
@@ -152,15 +143,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     defaultVatRate: Number(settingsMap.DEFAULT_VAT_RATE) || 20,
   };
   const contactSlug = settingsMap.CONTACT_SLUG || "contact";
-  const defaultMenuLinks = [
-    { label: dict.header.nav.containers, url: "/shop?category=conteneur-maritime" },
-    { label: dict.header.nav.bungalows, url: "/shop?category=bungalow" },
-    { label: dict.header.nav.trailers, url: "/shop?category=remorque-cheval" },
-    { label: dict.header.nav.faq, url: "/faq" },
-    { label: dict.header.nav.contact, url: `/${contactSlug}` },
-  ];
-
-  let menuLinks = defaultMenuLinks;
+  let menuLinks: Array<{ label: string; url: string }> = [];
   try {
     if (settingsMap.HEADER_MENU_LINKS) {
       menuLinks = JSON.parse(settingsMap.HEADER_MENU_LINKS);
@@ -169,40 +152,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     console.error("Erreur parsing HEADER_MENU_LINKS", e);
   }
 
-  const defaultFooterColumns = [
-    {
-      title: dict.footer.rangesHeading,
-      links: [
-        { label: dict.categories["conteneurs-maritimes"].name, url: "/shop?category=conteneur-maritime" },
-        { label: dict.categories["conteneurs-isoles"].name, url: "/shop?category=conteneur-isole" },
-        { label: dict.categories["conteneurs-frigorifiques"].name, url: "/shop?category=conteneur-refrigere" },
-        { label: dict.categories["conteneurs-offshores"].name, url: "/shop?category=conteneur-offshore" },
-        { label: dict.categories.bungalows.name, url: "/shop?category=bungalow" },
-        { label: dict.categories.remorques.name, url: "/shop?category=remorque-cheval" },
-      ],
-    },
-    {
-      title: dict.footer.servicesHeading,
-      links: [
-        { label: dict.footer.servicesLinks.requestQuote, url: "/demander-un-devis" },
-        { label: dict.footer.servicesLinks.sizeGuide, url: "/#tailles" },
-        { label: dict.footer.servicesLinks.deliveryCrane, url: "/#livraison" },
-        { label: dict.footer.servicesLinks.orderTracking, url: "/order-tracking" },
-        { label: dict.footer.servicesLinks.contact, url: `/${contactSlug}` },
-      ],
-    },
-  ];
-  let footerColumns = defaultFooterColumns;
+  let footerColumns: Array<{ title: string; links: Array<{ label: string; url: string }> }> = [];
   try {
     if (settingsMap.FOOTER_COLUMNS) {
       footerColumns = JSON.parse(settingsMap.FOOTER_COLUMNS);
     }
   } catch (e) {}
 
-  const defaultTopBarLinks = [
-    { label: dict.header.topBarTracking, icon: "truck", url: "/order-tracking" },
-  ];
-  let topBarLinks = defaultTopBarLinks;
+  let topBarLinks: Array<{ label: string; icon: string; url: string }> = [];
   try {
     if (settingsMap.TOP_BAR_LINKS) {
       topBarLinks = JSON.parse(settingsMap.TOP_BAR_LINKS);
@@ -220,7 +177,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     announcement: (
       settingsMap.HEADER_ANNOUNCEMENT_TEXT ||
       settingsMap.HEADER_ANNOUNCEMENT ||
-      dict.header.announcement
+      ""
     ).replace(/^Stock permanent en France depuis 2021\s*[•|-]?\s*/i, ""),
     logoImage:
       settingsMap.HEADER_LOGO_IMAGE && settingsMap.HEADER_LOGO_IMAGE !== "/logo.png"
@@ -242,21 +199,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     footerAddress1: settingsMap.FOOTER_ADDRESS_1 ?? "20 Rue Lamartine, 06000 Nice, France",
     footerAddress2: settingsMap.FOOTER_ADDRESS_2 ?? "",
     footerLocationsTitle: settingsMap.FOOTER_LOCATIONS_TITLE || dict.footer.locationsTitle,
-    footerNewsletterTitle: settingsMap.FOOTER_NEWSLETTER_TITLE || dict.footer.newsletterTitle,
-    footerNewsletterText:
-      settingsMap.FOOTER_NEWSLETTER_TEXT || dict.footer.newsletterText,
-    footerNewsletterPlaceholder:
-      settingsMap.FOOTER_NEWSLETTER_PLACEHOLDER || dict.footer.newsletterPlaceholder,
-    footerCallUsText: settingsMap.FOOTER_CALL_US_TEXT || dict.footer.callUsText,
-    footerCopyright: settingsMap.FOOTER_COPYRIGHT || dict.footer.copyright,
+    footerNewsletterTitle: settingsMap.FOOTER_NEWSLETTER_TITLE || "",
+    footerNewsletterText: settingsMap.FOOTER_NEWSLETTER_TEXT || "",
+    footerNewsletterPlaceholder: settingsMap.FOOTER_NEWSLETTER_PLACEHOLDER || "",
+    footerCallUsText: settingsMap.FOOTER_CALL_US_TEXT || "",
+    footerCopyright: settingsMap.FOOTER_COPYRIGHT || "",
     footerSocialFacebook: settingsMap.FOOTER_SOCIAL_FACEBOOK || "#",
     footerSocialTwitter: settingsMap.FOOTER_SOCIAL_TWITTER || "#",
     footerSocialInstagram: settingsMap.FOOTER_SOCIAL_INSTAGRAM || "#",
     footerSocialLinkedin: settingsMap.FOOTER_SOCIAL_LINKEDIN || "#",
     footerColumns,
     footerLogoImage: settingsMap.FOOTER_LOGO_IMAGE || settingsMap.HEADER_LOGO_IMAGE || "",
-    footerDescription:
-      settingsMap.FOOTER_DESCRIPTION || dict.footer.description,
+    footerDescription: settingsMap.FOOTER_DESCRIPTION || "",
     footerShowAddress: settingsMap.FOOTER_SHOW_ADDRESS !== "false",
     footerShowEmail: settingsMap.FOOTER_SHOW_EMAIL !== "false",
     footerShowPhone: settingsMap.FOOTER_SHOW_PHONE !== "false",
@@ -275,9 +229,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       "Nous mettons à jour notre parc de conteneurs et remorques. Nous revenons très vite !",
     maintenanceImage: settingsMap.MAINTENANCE_IMAGE || "",
     searchBorderColor: settingsMap.SEARCH_BORDER_COLOR || "#e2e8f0",
-    searchPlaceholder:
-      settingsMap.SEARCH_PLACEHOLDER || dict.header.searchPlaceholder,
-    searchBtnText: settingsMap.SEARCH_BTN_TEXT || dict.hero.searchBtn,
+    searchPlaceholder: settingsMap.SEARCH_PLACEHOLDER || "",
+    searchBtnText: settingsMap.SEARCH_BTN_TEXT || "",
     searchBtnBgColor: settingsMap.SEARCH_BTN_BG_COLOR || "#ea580c",
     searchBtnTextColor: settingsMap.SEARCH_BTN_TEXT_COLOR || "#ffffff",
     showNew: newProductsCount > 0,
@@ -388,7 +341,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <ThemeProvider themeColor={settingsMap.THEME_COLOR || "#EA580C"} />
         <ZoomController />
-        <NextIntlClientProvider messages={messages} locale={locale}>
+        <CareiLocaleProvider initialLocale={locale} initialMessages={messages}>
           <PostHogProvider>
             <CurrencyProvider options={currencyOptions}>
               <StoreLayout settings={storeSettings} userRole={userRole}>
@@ -407,7 +360,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </StoreLayout>
             </CurrencyProvider>
           </PostHogProvider>
-        </NextIntlClientProvider>
+        </CareiLocaleProvider>
         <GoogleAnalytics gaId={settingsMap.GOOGLE_ANALYTICS_ID} />
       </body>
     </html>

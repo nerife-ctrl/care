@@ -6,28 +6,30 @@ import { PRODUCT_CARD_SELECT } from '@/lib/cache';
 
 export const getBestDeals = unstable_cache(
   async () => {
-    return await prisma.product.findMany({
+    const items = await prisma.product.findMany({
       where: { isDealOfTheDay: true, isDeleted: false },
       select: PRODUCT_CARD_SELECT,
       take: 4,
       orderBy: { createdAt: 'desc' }
     });
+    return items.map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images.slice(0, 2) : [] }));
   },
   ['public-best-deals'],
-  { tags: ['products'], revalidate: 3600 }
+  { tags: ['products'], revalidate: 86400 }
 );
 
 export const getBestSellers = unstable_cache(
   async () => {
-    return await prisma.product.findMany({
+    const items = await prisma.product.findMany({
       where: { isBestSeller: true, isDeleted: false },
       select: PRODUCT_CARD_SELECT,
       take: 10,
       orderBy: { createdAt: 'desc' }
     });
+    return items.map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images.slice(0, 2) : [] }));
   },
   ['public-best-sellers'],
-  { tags: ['products'], revalidate: 3600 }
+  { tags: ['products'], revalidate: 86400 }
 );
 
 export const getFilteredProducts = async (filterType: string, categoryId?: string, limit: number = 8, productIds?: string[]) => {
@@ -39,7 +41,9 @@ export const getFilteredProducts = async (filterType: string, categoryId?: strin
           select: PRODUCT_CARD_SELECT,
           take: limit,
         });
-        return products.sort((a, b) => productIds.indexOf(a.id) - productIds.indexOf(b.id));
+        return products
+          .sort((a, b) => productIds.indexOf(a.id) - productIds.indexOf(b.id))
+          .map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images.slice(0, 2) : [] }));
       }
 
       let where: any = { isDeleted: false };
@@ -56,15 +60,16 @@ export const getFilteredProducts = async (filterType: string, categoryId?: strin
         where.categories = { some: { id: categoryId } };
       }
 
-      return await prisma.product.findMany({
+      const items = await prisma.product.findMany({
         where,
         select: PRODUCT_CARD_SELECT,
         take: limit,
         orderBy
       });
+      return items.map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images.slice(0, 2) : [] }));
     },
     ['filtered-products', filterType, categoryId || 'all', limit.toString(), (productIds || []).join(',')],
-    { tags: ['products'], revalidate: 3600 }
+    { tags: ['products'], revalidate: 86400 }
   )();
 };
 
@@ -97,11 +102,12 @@ export async function getProductsByIds(ids: string[]) {
   const safeIds = ids.slice(0, 50).filter(id => typeof id === 'string' && UUID_REGEX.test(id));
   if (safeIds.length === 0) return [];
   
-  return await prisma.product.findMany({
+  const items = await prisma.product.findMany({
     where: {
       id: { in: safeIds },
       isDeleted: false,
     },
     select: PRODUCT_CARD_SELECT,
   });
+  return items.map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images.slice(0, 2) : [] }));
 }

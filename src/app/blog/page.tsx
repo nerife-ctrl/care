@@ -1,49 +1,35 @@
 import Link from 'next/link';
-import prisma from '@/lib/prisma';
 import BlogSidebar from '@/components/blog/BlogSidebar';
-import { getRecentComments } from '@/actions/blog';
 import { getTranslations, getLocale } from 'next-intl/server';
 import Image from "next/image";
+import {
+  getCachedBlogArticlesByQuery,
+  getCachedBlogArticlesIndex,
+  getCachedRecentBlogComments,
+} from '@/lib/cache';
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export default async function BlogIndexPage({
   searchParams,
 }: {
-  searchParams: { q?: string }
+  searchParams: Promise<{ q?: string }>;
 }) {
-  const query = searchParams.q || '';
-  const t = await getTranslations('Blog');
-  const locale = await getLocale();
+  const params = await searchParams;
+  const query = typeof params?.q === 'string' ? params.q : '';
+  const [t, locale, articles, allArticles, recentComments] = await Promise.all([
+    getTranslations('Blog'),
+    getLocale(),
+    getCachedBlogArticlesByQuery(query),
+    getCachedBlogArticlesIndex(),
+    getCachedRecentBlogComments(5),
+  ]);
 
-  const articles = await prisma.article.findMany({
-    where: {
-      isPublished: true,
-      ...(query ? { title: { contains: query, mode: 'insensitive' } } : {})
-    },
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      image: true,
-      excerpt: true,
-      category: true,
-      createdAt: true,
-      authorName: true,
-      _count: { select: { comments: { where: { isApproved: true } } } }
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 30
-  });
-
-  const recentArticles = await prisma.article.findMany({
-    where: { isPublished: true },
-    orderBy: { createdAt: 'desc' },
-    take: 5,
-    select: { id: true, title: true, slug: true }
-  });
-
-  const recentComments = await getRecentComments(5);
+  const recentArticles = allArticles.slice(0, 5).map((a) => ({
+    id: a.id,
+    title: a.title,
+    slug: a.slug,
+  }));
 
   return (
     <div className="bg-gray-50 min-h-screen py-12">

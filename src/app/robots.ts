@@ -2,6 +2,8 @@ import { MetadataRoute } from 'next';
 import { getCachedSettings } from '@/lib/cache';
 import { SITE_URL } from '@/lib/site';
 
+export const revalidate = 86400;
+
 const DEFAULT_DISALLOW_PATHS = [
   '/admin/', 
   '/account/', 
@@ -30,17 +32,36 @@ const DEFAULT_DISALLOW_PATHS = [
   '/*?add-to-cart=*',
 ];
 
-// Aggressive SEO/AI scrapers that burn Vercel Serverless active CPU without providing value
+// Aggressive AI crawlers & SEO scrapers that burn serverless CPU / DB egress
 const BLOCKED_BOTS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'CCBot',
+  'PerplexityBot',
+  'ClaudeBot',
+  'Bytespider',
+  'Meta-ExternalAgent',
+  'FacebookBot',
+  'Google-Extended',
+  'Applebot-Extended',
   'AhrefsBot',
   'SemrushBot',
   'DotBot',
   'PetalBot',
   'MJ12bot',
-  'Bytespider',
   'DataForSeoBot',
-  'ClaudeBot',
   'Amazonbot',
+  'BLEXBot',
+  'Barkrowler',
+  'ImagesiftBot',
+  'YandexBot',
+  'Baiduspider',
+  'Sogou',
+  'SeznamBot',
+  'Diffbot',
+  'Omgilibot',
+  'Scrapy',
 ];
 
 export default async function robots(): Promise<MetadataRoute.Robots> {

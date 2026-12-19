@@ -32,7 +32,7 @@ import {
   type CareiSizeSpec,
 } from '@/lib/careiCatalog';
 
-export const revalidate = 1800;
+export const revalidate = 86400;
 
 const BALANCED_UNIVERSE_ORDER: CareiCategorySlug[] = [
   'conteneurs-maritimes',
